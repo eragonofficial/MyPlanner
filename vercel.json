@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(otf|ttf|woff|woff2|png|jpg|jpeg|webp|svg|ico|mp3|m4a)",
+      "source": "/(.*)\\.(png|jpg|jpeg|webp|svg|ico|mp3|m4a)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -138,6 +138,15 @@
     },
     {
       "source": "/main.dart.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

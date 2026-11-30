@@ -8,9 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_planner_app/core/localization/language_manager.dart';
 import 'package:my_planner_app/core/localization/locale_keys.dart';
+import 'package:my_planner_app/core/theme/app_theme.dart';
 import 'package:my_planner_app/core/theme/theme_controller.dart';
 import 'package:my_planner_app/shared/widgets/app_drawer.dart';
 import 'package:my_planner_app/shared/widgets/language_dropdown_button.dart';
+import 'package:my_planner_app/shared/widgets/theme_switcher.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -274,5 +276,95 @@ void main() {
     final notifY = tester.getTopLeft(notifFinder).dy;
     final profileY = tester.getTopLeft(profileFinder).dy;
     expect(profileY, greaterThan(notifY));
+  });
+
+  testWidgets('ThemeSwitcher renders 3 explicit icons right of LanguageDropdownButton and updates ThemeController', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+    final themeController = ThemeController(ThemeMode.system);
+
+    await tester.pumpWidget(
+      ThemeScope(
+        controller: themeController,
+        child: EasyLocalization(
+          supportedLocales: LanguageManager.supportedLocales,
+          path: LanguageManager.path,
+          fallbackLocale: LanguageManager.fallbackLocale,
+          startLocale: LanguageManager.uzLatn,
+          useOnlyLangCode: false,
+          saveLocale: false,
+          assetLoader: const WebSafeRootBundleAssetLoader(),
+          child: Builder(
+            builder: (context) {
+              return MaterialApp(
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                locale: context.locale,
+                home: Scaffold(
+                  appBar: AppBar(
+                    actions: const [
+                      Center(child: LanguageDropdownButton()),
+                      SizedBox(width: 6),
+                      Center(child: ThemeSwitcher(stacked: true)),
+                    ],
+                  ),
+                  body: const Center(child: ThemeSwitcher(compact: true)),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+
+    // Language switcher stays to the LEFT of ThemeSwitcher inside the AppBar.
+    final langX = tester.getTopLeft(find.byType(LanguageDropdownButton)).dx;
+    final appBarThemeSwitcher = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(ThemeSwitcher),
+    );
+    final themeX = tester.getTopLeft(appBarThemeSwitcher).dx;
+    expect(themeX, greaterThan(langX));
+
+    // All 3 explicit icons appear in both stacked and compact switchers with size 16 and non-null color.
+    for (final iconData in [
+      Icons.brightness_auto_rounded,
+      Icons.light_mode_rounded,
+      Icons.dark_mode_rounded,
+    ]) {
+      final matches = tester.widgetList<Icon>(find.byIcon(iconData)).toList();
+      expect(matches.length, 2, reason: 'Expected $iconData in stacked and compact switchers');
+      for (final icon in matches) {
+        expect(icon.size, 16);
+        expect(icon.color, isNotNull);
+      }
+    }
+
+    // Tooltips use exact uz-Latn labels.
+    expect(find.byTooltip('Avto (Tizim)'), findsNWidgets(2));
+    expect(find.byTooltip('Kunduzgi'), findsNWidgets(2));
+    expect(find.byTooltip('Tungi'), findsNWidgets(2));
+
+    // Tapping Light, Dark, and System updates ThemeController immediately.
+    await tester.tap(find.byIcon(Icons.light_mode_rounded).first);
+    await tester.pumpAndSettle();
+    expect(themeController.value, ThemeMode.light);
+
+    await tester.tap(find.byIcon(Icons.dark_mode_rounded).first);
+    await tester.pumpAndSettle();
+    expect(themeController.value, ThemeMode.dark);
+
+    await tester.tap(find.byIcon(Icons.brightness_auto_rounded).first);
+    await tester.pumpAndSettle();
+    expect(themeController.value, ThemeMode.system);
   });
 }
