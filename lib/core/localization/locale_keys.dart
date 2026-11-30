@@ -294,4 +294,12 @@ class LocaleKeys {
   static const String profileLinkTelegramBtn = 'profile_link_telegram_btn';
   static const String profileSavedSuccess = 'profile_saved_success';
   static const String profileTelegramLinkedSuccess = 'profile_telegram_linked_success';
+  static const String profileDangerZone = 'profile_danger_zone';
+  static const String profileDeleteAccountBtn = 'profile_delete_account_btn';
+  static const String profileDeleteAccountDesc = 'profile_delete_account_desc';
+  static const String profileDeleteConfirmTitle = 'profile_delete_confirm_title';
+  static const String profileDeleteConfirmMsg = 'profile_delete_confirm_msg';
+  static const String profileDeleteConfirmAction = 'profile_delete_confirm_action';
+  static const String profileDeletingAccount = 'profile_deleting_account';
+  static const String profileDeletedSuccess = 'profile_deleted_success';
 }

@@ -555,6 +555,7 @@ class PlannerScreen extends StatelessWidget {
                     ProfileSettingsDialog.show(
                       context,
                       onProfileUpdated: controller.syncWithCloud,
+                      onAccountDeleted: controller.handleSignOut,
                     );
                   },
                 ),

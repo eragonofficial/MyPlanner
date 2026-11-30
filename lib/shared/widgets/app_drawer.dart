@@ -137,6 +137,7 @@ class AppDrawer extends StatelessWidget {
                           context,
                           localStorage: localStorage,
                           onProfileUpdated: onAuthChanged,
+                          onAccountDeleted: onSignOut,
                         );
                       } else {
                         final rootCtx = Navigator.of(context).context;
@@ -145,6 +146,7 @@ class AppDrawer extends StatelessWidget {
                           rootCtx,
                           localStorage: localStorage,
                           onProfileUpdated: onAuthChanged,
+                          onAccountDeleted: onSignOut,
                         );
                       }
                     } else {

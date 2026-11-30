@@ -276,5 +276,13 @@
   "profile_telegram_not_linked": "Не подключен",
   "profile_link_telegram_btn": "Привязать аккаунт Telegram",
   "profile_saved_success": "Данные профиля успешно сохранены!",
-  "profile_telegram_linked_success": "Ваш аккаунт Telegram успешно привязан!"
+  "profile_telegram_linked_success": "Ваш аккаунт Telegram успешно привязан!",
+  "profile_danger_zone": "Опасная зона",
+  "profile_delete_account_btn": "Удалить аккаунт",
+  "profile_delete_account_desc": "Ваш аккаунт и все сохраненные планы будут удалены навсегда.",
+  "profile_delete_confirm_title": "Удалить аккаунт навсегда?",
+  "profile_delete_confirm_msg": "Внимание! Ваш профиль, имя, ID, привязанный Telegram и все ежедневные, еженедельные, ежемесячные и годовые планы будут безвозвратно удалены без возможности восстановления.",
+  "profile_delete_confirm_action": "Да, удалить навсегда",
+  "profile_deleting_account": "Удаление аккаунта...",
+  "profile_deleted_success": "Ваш аккаунт и все данные были навсегда удалены."
 }

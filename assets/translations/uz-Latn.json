@@ -276,5 +276,13 @@
   "profile_telegram_not_linked": "Ulanmagan",
   "profile_link_telegram_btn": "Telegram hisobni ulash",
   "profile_saved_success": "Profil ma'lumotlari muvaffaqiyatli saqlandi!",
-  "profile_telegram_linked_success": "Telegram hisobingiz muvaffaqiyatli ulandi!"
+  "profile_telegram_linked_success": "Telegram hisobingiz muvaffaqiyatli ulandi!",
+  "profile_danger_zone": "Xavfli zona",
+  "profile_delete_account_btn": "Profilni o'chirish",
+  "profile_delete_account_desc": "Hisobingiz va barcha saqlangan rejalaringiz butunlay o'chiriladi.",
+  "profile_delete_confirm_title": "Hisobni butunlay o'chirish?",
+  "profile_delete_confirm_msg": "Diqqat! Profilingiz, ismingiz, ID raqamingiz, ulangan Telegram hisobingiz va barcha kunlik, haftalik, oylik hamda yillik rejalaringiz butunlay o'chiriladi va ularni qayta tiklab bo'lmaydi.",
+  "profile_delete_confirm_action": "Ha, butunlay o'chirish",
+  "profile_deleting_account": "Hisob o'chirilmoqda...",
+  "profile_deleted_success": "Hisobingiz va barcha ma'lumotlaringiz butunlay o'chirildi."
 }

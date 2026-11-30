@@ -276,5 +276,13 @@
   "profile_telegram_not_linked": "Not Linked",
   "profile_link_telegram_btn": "Link Telegram Account",
   "profile_saved_success": "Profile settings saved successfully!",
-  "profile_telegram_linked_success": "Your Telegram account has been linked!"
+  "profile_telegram_linked_success": "Your Telegram account has been linked!",
+  "profile_danger_zone": "Danger Zone",
+  "profile_delete_account_btn": "Delete Account",
+  "profile_delete_account_desc": "Permanently erase your account and all saved planner tasks.",
+  "profile_delete_confirm_title": "Delete Account Permanently?",
+  "profile_delete_confirm_msg": "Warning! Your profile, full name, user ID, linked Telegram account, and all daily, weekly, monthly, and yearly tasks will be permanently erased and cannot be recovered.",
+  "profile_delete_confirm_action": "Yes, Delete Permanently",
+  "profile_deleting_account": "Deleting account...",
+  "profile_deleted_success": "Your account and all data have been permanently deleted."
 }

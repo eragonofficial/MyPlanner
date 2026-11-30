@@ -165,4 +165,19 @@ class LocalStorageService {
       return null;
     }
   }
+
+  /// Clears all user-scoped cached notes, pending mutations, profile cache,
+  /// sync metadata, and legacy local keys on permanent account deletion.
+  Future<void> clearAllUserAccountData(String userId) async {
+    if (userId.isNotEmpty) {
+      await clearPendingMutations(userId: userId);
+      await _prefs.remove('$_keyNotesPrefix$userId');
+      await _prefs.remove('$_keyUserProfilePrefix$userId');
+    }
+    await _prefs.remove(_keyLastSync);
+    await _prefs.remove(_keyActivePeriod);
+    await _prefs.remove('cached_notes_list');
+    await _prefs.remove('guest_cached_notes_list');
+    await _prefs.remove('is_guest_mode_enabled');
+  }
 }

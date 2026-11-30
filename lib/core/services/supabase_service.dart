@@ -376,6 +376,55 @@ class SupabaseService {
     await supabase.auth.signOut();
   }
 
+  static Future<void> deleteUserAccount({
+    LocalStorageService? localStorage,
+  }) async {
+    final supabase = client;
+    final user = currentUser;
+    final session = supabase?.auth.currentSession;
+    if (supabase == null || user == null || session == null) {
+      throw Exception('User must be signed in to delete account');
+    }
+
+    final response = await http
+        .post(
+          Uri.parse(SupabaseConstants.deleteAccountFunctionUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SupabaseConstants.supabaseAnonKey,
+            'Authorization': 'Bearer ${session.accessToken}',
+          },
+          body: jsonEncode({'user_id': user.id}),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    Map<String, dynamic> data = {};
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        data = decoded;
+      }
+    } catch (_) {}
+
+    if (response.statusCode != 200 || data['deleted'] != true) {
+      throw Exception(
+        (data['error'] as String?) ?? 'Failed to delete account',
+      );
+    }
+
+    unsubscribeRealtime();
+    final storage = localStorage ?? await LocalStorageService.create();
+    await storage.clearAllUserAccountData(user.id);
+
+    try {
+      await supabase.auth.signOut();
+    } catch (_) {
+      try {
+        await supabase.auth.signOut(scope: SignOutScope.local);
+      } catch (_) {}
+    }
+  }
+
   // Update user profile/metadata (e.g. daily reminder settings)
   static Future<void> syncUserReminderPreferences({
     required bool enabled,

@@ -4,6 +4,7 @@ class SupabaseConstants {
   static const String telegramBotUrl = 'https://t.me/my_planner_uz_bot?start=login';
   static const String telegramBotHandle = '@my_planner_uz_bot';
   static const String telegramOtpFunctionUrl = '$supabaseUrl/functions/v1/telegram-otp';
+  static const String deleteAccountFunctionUrl = '$supabaseUrl/functions/v1/delete-account';
 
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty &&
