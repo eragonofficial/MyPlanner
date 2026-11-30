@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Backgrounds
-  static const Color darkBg = Color(0xFF0D1117);
-  static const Color darkBgSecondary = Color(0xFF161B22);
-  static const Color darkBgCard = Color(0xFF21262D);
+  static const Color darkBg = Color(0xFF0F172A);
+  static const Color darkBgSecondary = Color(0xFF1E293B);
+  static const Color darkBgCard = Color(0xFF1E293B);
+  static const Color lightBg = Color(0xFFF8FAFC);
+  static const Color lightBgCard = Color(0xFFFFFFFF);
+  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color primaryBlueLight = Color(0xFF0284C7);
   static const Color glassSurface = Color(0x1AFFFFFF);
   static const Color glassSurfaceLight = Color(0x2EFFFFFF);
   static const Color glassBorder = Color(0x33FFFFFF);

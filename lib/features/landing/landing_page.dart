@@ -9,6 +9,7 @@ import 'widgets/interactive_try_live_widget.dart';
 import 'widgets/shimmer_cta_button.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
+import '../../../shared/widgets/theme_switcher.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
 import '../feedback/widgets/feedback_dialog.dart';
 
@@ -72,9 +73,10 @@ class _LandingPageState extends State<LandingPage>
   @override
   Widget build(BuildContext context) {
     final isDesktop = Responsive.isDesktop(context);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: AuroraParticleBackground(
         child: SafeArea(
           child: Column(
@@ -146,16 +148,21 @@ class _LandingPageState extends State<LandingPage>
     final isMobile = Responsive.isMobile(context);
     final isVeryNarrow = screenWidth < 400;
     final showFeedbackText = screenWidth >= 600;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? (isVeryNarrow ? 12 : 16) : 24,
+        horizontal: isMobile ? (isVeryNarrow ? 10 : 16) : 24,
         vertical: isMobile ? 10 : 14,
       ),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary.withValues(alpha: 0.8),
-        border: const Border(
-          bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
+        color: isDark
+            ? colorScheme.surface.withValues(alpha: 0.88)
+            : colorScheme.surface.withValues(alpha: 0.94),
+        border: Border(
+          bottom: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
         ),
       ),
       child: Center(
@@ -169,8 +176,8 @@ class _LandingPageState extends State<LandingPage>
               Expanded(
                 child: Row(
                   children: [
-                    AppBrandLogo(size: isVeryNarrow ? 28 : 34),
-                    SizedBox(width: isVeryNarrow ? 8 : 12),
+                    AppBrandLogo(size: isVeryNarrow ? 26 : 34),
+                    SizedBox(width: isVeryNarrow ? 6 : 12),
                     Flexible(
                       child: Text(
                         LocaleKeys.appName.tr(),
@@ -179,7 +186,7 @@ class _LandingPageState extends State<LandingPage>
                         style: TextStyle(
                           fontSize: isVeryNarrow ? 14 : 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: colorScheme.onSurface,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -192,16 +199,16 @@ class _LandingPageState extends State<LandingPage>
               if (showFeedbackText)
                 TextButton.icon(
                   onPressed: () => FeedbackDialog.show(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.rate_review_outlined,
                     size: 16,
-                    color: AppColors.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   label: Text(
                     LocaleKeys.feedbackTitle.tr(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -211,18 +218,27 @@ class _LandingPageState extends State<LandingPage>
                   onPressed: () => FeedbackDialog.show(context),
                   tooltip: LocaleKeys.feedbackTitle.tr(),
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.rate_review_outlined,
                     size: 18,
-                    color: AppColors.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-              SizedBox(width: isVeryNarrow ? 6 : 8),
+              SizedBox(width: isVeryNarrow ? 4 : 8),
+
+              // 3-Way Theme Switcher (System / Light / Dark)
+              const ThemeSwitcher(compact: true),
+
+              SizedBox(width: isVeryNarrow ? 5 : 8),
 
               // Language Selector Dropdown Button
-              const LanguageDropdownButton(),
+              LanguageDropdownButton(
+                padding: isVeryNarrow
+                    ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+                    : null,
+              ),
 
-              SizedBox(width: isVeryNarrow ? 6 : 12),
+              SizedBox(width: isVeryNarrow ? 5 : 10),
 
               // Sign In CTA Button
               ElevatedButton.icon(
@@ -236,10 +252,10 @@ class _LandingPageState extends State<LandingPage>
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryCyan,
-                  foregroundColor: Colors.black,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(
-                    horizontal: isVeryNarrow ? 10 : 16,
+                    horizontal: isVeryNarrow ? 9 : 16,
                     vertical: isVeryNarrow ? 8 : 10,
                   ),
                   elevation: 0,
@@ -256,6 +272,9 @@ class _LandingPageState extends State<LandingPage>
   Widget _buildHeroSection(BuildContext context, bool isDesktop) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isMobile = Responsive.isMobile(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 960),
@@ -269,12 +288,12 @@ class _LandingPageState extends State<LandingPage>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.primaryCyan.withValues(alpha: 0.12),
+              color: colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.4)),
+              border: Border.all(color: colorScheme.primary.withValues(alpha: 0.4)),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryCyan.withValues(alpha: 0.2),
+                  color: colorScheme.primary.withValues(alpha: isDark ? 0.2 : 0.1),
                   blurRadius: 10,
                 ),
               ],
@@ -282,16 +301,16 @@ class _LandingPageState extends State<LandingPage>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryCyan, size: 14),
+                Icon(Icons.auto_awesome_rounded, color: colorScheme.primary, size: 14),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     LocaleKeys.landingHeroBadge.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryCyan,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
@@ -303,11 +322,17 @@ class _LandingPageState extends State<LandingPage>
           // Main Headline with Gradient Shimmer
           ShaderMask(
             shaderCallback: (bounds) => LinearGradient(
-              colors: [
-                AppColors.textPrimary,
-                Colors.white,
-                AppColors.primaryCyan.withValues(alpha: 0.9),
-              ],
+              colors: isDark
+                  ? [
+                      AppColors.textPrimary,
+                      Colors.white,
+                      AppColors.primaryCyan.withValues(alpha: 0.9),
+                    ]
+                  : [
+                      AppColors.textOnLight,
+                      const Color(0xFF1E293B),
+                      AppColors.primaryBlueLight,
+                    ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ).createShader(bounds),
@@ -334,7 +359,7 @@ class _LandingPageState extends State<LandingPage>
               style: TextStyle(
                 fontSize: isDesktop ? 16 : 14,
                 height: 1.6,
-                color: AppColors.textSecondary,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -361,8 +386,8 @@ class _LandingPageState extends State<LandingPage>
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryCyan,
-                  side: const BorderSide(color: AppColors.primaryCyan),
+                  foregroundColor: colorScheme.primary,
+                  side: BorderSide(color: colorScheme.primary),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
@@ -375,16 +400,17 @@ class _LandingPageState extends State<LandingPage>
   }
 
   Widget _buildFeatureShowcase(BuildContext context, bool isDesktop) {
+    final colorScheme = Theme.of(context).colorScheme;
     final features = [
       _FeatureData(
         icon: Icons.calendar_month_rounded,
-        color: AppColors.primaryCyan,
+        color: colorScheme.primary,
         titleKey: LocaleKeys.landingFeaturePlanningTitle,
         descKey: LocaleKeys.landingFeaturePlanningDesc,
       ),
       _FeatureData(
         icon: Icons.insights_rounded,
-        color: AppColors.primaryGreen,
+        color: colorScheme.secondary,
         titleKey: LocaleKeys.landingFeatureDashboardTitle,
         descKey: LocaleKeys.landingFeatureDashboardDesc,
       ),
@@ -415,7 +441,7 @@ class _LandingPageState extends State<LandingPage>
               children: features
                   .map((f) => Padding(
                         padding: const EdgeInsets.only(bottom: 18),
-                        child: _buildFeatureCard(f),
+                        child: _buildFeatureCard(context, f),
                       ))
                   .toList(),
             );
@@ -431,7 +457,7 @@ class _LandingPageState extends State<LandingPage>
                     width: cardWidth,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 196),
-                      child: _buildFeatureCard(f),
+                      child: _buildFeatureCard(context, f),
                     ),
                   ),
                 )
@@ -442,7 +468,8 @@ class _LandingPageState extends State<LandingPage>
     );
   }
 
-  Widget _buildFeatureCard(_FeatureData feature) {
+  Widget _buildFeatureCard(BuildContext context, _FeatureData feature) {
+    final colorScheme = Theme.of(context).colorScheme;
     return InteractiveGlassCard(
       accentColor: feature.color,
       child: Column(
@@ -466,18 +493,18 @@ class _LandingPageState extends State<LandingPage>
           const SizedBox(height: 16),
           Text(
             feature.titleKey.tr(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             feature.descKey.tr(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -488,25 +515,29 @@ class _LandingPageState extends State<LandingPage>
 
   Widget _buildBottomCta(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 880),
       margin: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
       padding: EdgeInsets.all(isMobile ? 24 : 36),
       decoration: BoxDecoration(
+        color: isDark ? null : colorScheme.surface,
         gradient: LinearGradient(
           colors: [
-            AppColors.primaryCyan.withValues(alpha: 0.16),
-            AppColors.primaryGreen.withValues(alpha: 0.16),
+            colorScheme.primary.withValues(alpha: isDark ? 0.16 : 0.08),
+            colorScheme.secondary.withValues(alpha: isDark ? 0.16 : 0.08),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.35)),
+        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.35)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryCyan.withValues(alpha: 0.15),
+            color: colorScheme.primary.withValues(alpha: isDark ? 0.15 : 0.08),
             blurRadius: 32,
             offset: const Offset(0, 8),
           ),
@@ -518,9 +549,9 @@ class _LandingPageState extends State<LandingPage>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primaryGreen.withValues(alpha: 0.2),
+              color: colorScheme.secondary.withValues(alpha: 0.2),
             ),
-            child: const Icon(Icons.verified_user_rounded, color: AppColors.primaryGreen, size: 36),
+            child: Icon(Icons.verified_user_rounded, color: colorScheme.secondary, size: 36),
           ),
           const SizedBox(height: 16),
           Text(
@@ -529,7 +560,7 @@ class _LandingPageState extends State<LandingPage>
             style: TextStyle(
               fontSize: isMobile ? 19 : 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 22),
@@ -547,25 +578,26 @@ class _LandingPageState extends State<LandingPage>
   }
 
   void _showPrivacyDialog(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.primaryCyan.withValues(alpha: 0.4)),
+          side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.4)),
         ),
         title: Row(
           children: [
-            const Icon(Icons.shield_outlined, color: AppColors.primaryCyan, size: 22),
+            Icon(Icons.shield_outlined, color: colorScheme.primary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 LocaleKeys.footerPrivacy.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -573,9 +605,9 @@ class _LandingPageState extends State<LandingPage>
         ),
         content: Text(
           LocaleKeys.footerPrivacyDesc.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.textSecondary,
+            color: colorScheme.onSurfaceVariant,
             height: 1.5,
           ),
         ),
@@ -583,8 +615,8 @@ class _LandingPageState extends State<LandingPage>
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryCyan,
-              foregroundColor: Colors.black,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -595,25 +627,26 @@ class _LandingPageState extends State<LandingPage>
   }
 
   void _showSupportContactDialog(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.primaryGreen.withValues(alpha: 0.4)),
+          side: BorderSide(color: colorScheme.secondary.withValues(alpha: 0.4)),
         ),
         title: Row(
           children: [
-            const Icon(Icons.support_agent_rounded, color: AppColors.primaryGreen, size: 22),
+            Icon(Icons.support_agent_rounded, color: colorScheme.secondary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 LocaleKeys.footerContactTitle.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -624,15 +657,17 @@ class _LandingPageState extends State<LandingPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildContactDetailRow(
+              context: ctx,
               icon: Icons.send_rounded,
-              color: AppColors.primaryCyan,
+              color: colorScheme.primary,
               label: LocaleKeys.footerTelegramSupport.tr(),
               value: '@my_planner_support',
             ),
             const SizedBox(height: 12),
             _buildContactDetailRow(
+              context: ctx,
               icon: Icons.email_outlined,
-              color: AppColors.primaryGreen,
+              color: colorScheme.secondary,
               label: LocaleKeys.footerEmailContact.tr(),
               value: 'support@my-planner.uz',
             ),
@@ -643,7 +678,7 @@ class _LandingPageState extends State<LandingPage>
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               LocaleKeys.cancel.tr(),
-              style: const TextStyle(color: AppColors.textMuted),
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ),
           ElevatedButton.icon(
@@ -657,8 +692,8 @@ class _LandingPageState extends State<LandingPage>
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryCyan,
-              foregroundColor: Colors.black,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
@@ -668,17 +703,19 @@ class _LandingPageState extends State<LandingPage>
   }
 
   Widget _buildContactDetailRow({
+    required BuildContext context,
     required IconData icon,
     required Color color,
     required String label,
     required String value,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -690,14 +727,14 @@ class _LandingPageState extends State<LandingPage>
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                 ),
                 SelectableText(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -709,11 +746,13 @@ class _LandingPageState extends State<LandingPage>
   }
 
   Widget _buildFooterLink({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
     Color? color,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -722,14 +761,14 @@ class _LandingPageState extends State<LandingPage>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 15, color: color ?? AppColors.textSecondary),
+            Icon(icon, size: 15, color: color ?? colorScheme.onSurfaceVariant),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
                   fontSize: 13,
-                  color: color ?? AppColors.textSecondary,
+                  color: color ?? colorScheme.onSurfaceVariant,
                   fontWeight: color != null ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -742,6 +781,9 @@ class _LandingPageState extends State<LandingPage>
 
   Widget _buildFooter(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 760;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     final brandColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -753,10 +795,10 @@ class _LandingPageState extends State<LandingPage>
             const SizedBox(width: 10),
             Text(
               LocaleKeys.appName.tr(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
             ),
           ],
@@ -764,9 +806,9 @@ class _LandingPageState extends State<LandingPage>
         const SizedBox(height: 10),
         Text(
           LocaleKeys.footerTagline.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.textSecondary,
+            color: colorScheme.onSurfaceVariant,
             height: 1.5,
           ),
         ),
@@ -774,22 +816,22 @@ class _LandingPageState extends State<LandingPage>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.primaryCyan.withValues(alpha: 0.1),
+            color: colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.3)),
+            border: Border.all(color: colorScheme.primary.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.code_rounded, size: 14, color: AppColors.primaryCyan),
+              Icon(Icons.code_rounded, size: 14, color: colorScheme.primary),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   LocaleKeys.footerCreatedBy.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryCyan,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
@@ -804,25 +846,28 @@ class _LandingPageState extends State<LandingPage>
       children: [
         Text(
           LocaleKeys.footerQuickLinks.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
             letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: 10),
         _buildFooterLink(
+          context: context,
           icon: Icons.auto_awesome_outlined,
           label: LocaleKeys.footerFeatures.tr(),
           onTap: () => _scrollToSection(_featuresKey),
         ),
         _buildFooterLink(
+          context: context,
           icon: Icons.timer_outlined,
           label: LocaleKeys.landingSandboxPomodoro.tr(),
           onTap: () => _scrollToSection(_sandboxKey),
         ),
         _buildFooterLink(
+          context: context,
           icon: Icons.shield_outlined,
           label: LocaleKeys.footerPrivacy.tr(),
           onTap: () => _showPrivacyDialog(context),
@@ -835,20 +880,22 @@ class _LandingPageState extends State<LandingPage>
       children: [
         Text(
           LocaleKeys.footerContactTitle.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
             letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: 10),
         _buildFooterLink(
+          context: context,
           icon: Icons.send_rounded,
           label: '${LocaleKeys.footerTelegramSupport.tr()} (@my_planner_support)',
           onTap: () => _showSupportContactDialog(context),
         ),
         _buildFooterLink(
+          context: context,
           icon: Icons.email_outlined,
           label: '${LocaleKeys.footerEmailContact.tr()} (support@my-planner.uz)',
           onTap: () => _showSupportContactDialog(context),
@@ -862,8 +909,8 @@ class _LandingPageState extends State<LandingPage>
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primaryCyan,
-            side: BorderSide(color: AppColors.primaryCyan.withValues(alpha: 0.5)),
+            foregroundColor: colorScheme.primary,
+            side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.5)),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -875,9 +922,11 @@ class _LandingPageState extends State<LandingPage>
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary.withValues(alpha: 0.85),
-        border: const Border(
-          top: BorderSide(color: Color(0xFF334155), width: 1.0),
+        color: isDark
+            ? colorScheme.surface.withValues(alpha: 0.85)
+            : colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: colorScheme.outlineVariant, width: 1.0),
         ),
       ),
       child: Center(
@@ -908,7 +957,7 @@ class _LandingPageState extends State<LandingPage>
                   ],
                 ),
               const SizedBox(height: 28),
-              const Divider(color: Color(0xFF334155), height: 1),
+              Divider(color: colorScheme.outlineVariant, height: 1),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -920,13 +969,13 @@ class _LandingPageState extends State<LandingPage>
                   children: [
                     Text(
                       '© 2026 ${LocaleKeys.appName.tr()}. ${LocaleKeys.footerRights.tr()}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
                     ),
-                    const Text(
+                    Text(
                       'https://my-planner.uz',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.primaryCyan,
+                        color: colorScheme.primary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

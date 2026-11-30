@@ -65,25 +65,35 @@ class _InteractiveGlassCardState extends State<InteractiveGlassCard> {
             ..rotateY(normX * 0.06)
             ..translate(0.0, _isHovered ? -6.0 : 0.0, 0.0);
 
+          final theme = Theme.of(context);
+          final colorScheme = theme.colorScheme;
+          final isDark = theme.brightness == Brightness.dark;
+          final cardAccent =
+              !isDark && widget.accentColor == AppColors.primaryCyan
+                  ? colorScheme.primary
+                  : widget.accentColor;
+
           return AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             transform: transform,
             transformAlignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.darkBgSecondary.withValues(alpha: 0.85),
+              color: isDark
+                  ? colorScheme.surface.withValues(alpha: 0.88)
+                  : colorScheme.surface,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               border: Border.all(
                 color: _isHovered
-                    ? widget.accentColor.withValues(alpha: 0.6)
-                    : AppColors.glassBorder,
-                width: _isHovered ? 1.4 : 0.8,
+                    ? cardAccent.withValues(alpha: 0.6)
+                    : colorScheme.outlineVariant,
+                width: _isHovered ? 1.4 : 1.0,
               ),
               boxShadow: [
                 BoxShadow(
                   color: _isHovered
-                      ? widget.accentColor.withValues(alpha: 0.22)
-                      : Colors.black.withValues(alpha: 0.35),
+                      ? cardAccent.withValues(alpha: isDark ? 0.22 : 0.16)
+                      : Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
                   blurRadius: _isHovered ? 24 : 12,
                   spreadRadius: _isHovered ? 2 : 0,
                   offset: Offset(0, _isHovered ? 8 : 4),

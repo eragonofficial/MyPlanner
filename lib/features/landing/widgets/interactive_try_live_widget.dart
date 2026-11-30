@@ -163,13 +163,14 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
   }
 
   void _showTrialLimitDialog() {
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: AppColors.primaryCyan.withValues(alpha: 0.45)),
+          side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.45)),
         ),
         title: Row(
           children: [
@@ -189,10 +190,10 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             Expanded(
               child: Text(
                 LocaleKeys.trialLimitTitle.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -200,9 +201,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
         ),
         content: Text(
           LocaleKeys.trialLimitMsg.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.textSecondary,
+            color: colorScheme.onSurfaceVariant,
             height: 1.5,
           ),
         ),
@@ -211,7 +212,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               LocaleKeys.cancel.tr(),
-              style: const TextStyle(color: AppColors.textMuted),
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ),
           ElevatedButton.icon(
@@ -225,8 +226,8 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryCyan,
-              foregroundColor: Colors.black,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -248,19 +249,22 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
   Widget build(BuildContext context) {
     final completedCount = _taskStates.where((c) => c).length;
     final progress = completedCount / _taskStates.length;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 820),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary.withValues(alpha: 0.9),
+        color: isDark ? colorScheme.surface.withValues(alpha: 0.92) : colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.primaryCyan.withValues(alpha: 0.35),
+          color: colorScheme.primary.withValues(alpha: 0.35),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryCyan.withValues(alpha: 0.15),
+            color: colorScheme.primary.withValues(alpha: isDark ? 0.15 : 0.10),
             blurRadius: 36,
             spreadRadius: 2,
             offset: const Offset(0, 8),
@@ -277,9 +281,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
               horizontal: MediaQuery.sizeOf(context).width < 480 ? 12 : 18,
               vertical: 12,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
+                bottom: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
               ),
             ),
             child: Wrap(
@@ -301,20 +305,20 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryCyan.withValues(alpha: 0.12),
+                        color: colorScheme.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.touch_app_rounded, color: AppColors.primaryCyan, size: 13),
+                          Icon(Icons.touch_app_rounded, color: colorScheme.primary, size: 13),
                           const SizedBox(width: 4),
                           Text(
                             LocaleKeys.landingTryLive.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryCyan,
+                              color: colorScheme.primary,
                             ),
                           ),
                         ],
@@ -326,9 +330,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                 Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: AppColors.glassSurface,
+                    color: colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.glassBorder),
+                    border: Border.all(color: colorScheme.outlineVariant),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -371,11 +375,11 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
               horizontal: MediaQuery.sizeOf(context).width < 480 ? 14 : 20,
               vertical: 14,
             ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF161B26),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
               border: Border(
-                top: BorderSide(color: Color(0xFF334155), width: 0.8),
+                top: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
               ),
             ),
             child: Wrap(
@@ -387,15 +391,15 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.bolt_rounded, color: AppColors.primaryGreen, size: 18),
+                    Icon(Icons.bolt_rounded, color: colorScheme.secondary, size: 18),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         LocaleKeys.landingLivePreview.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFF8FAFC),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -430,6 +434,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -438,7 +443,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryCyan.withValues(alpha: 0.25)
+              ? colorScheme.primary.withValues(alpha: 0.2)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
@@ -448,7 +453,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             Icon(
               icon,
               size: 14,
-              color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+              color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: 6),
             Text(
@@ -456,7 +461,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -471,6 +476,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
       LocaleKeys.landingSandboxTask2.tr(),
       LocaleKeys.landingSandboxTask3.tr(),
     ];
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Column(
       children: [
@@ -489,16 +497,16 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                         CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 3.5,
-                          backgroundColor: AppColors.glassSurfaceLight,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
+                          backgroundColor: colorScheme.surfaceContainerHigh,
+                          valueColor: AlwaysStoppedAnimation<Color>(colorScheme.secondary),
                         ),
                         Center(
                           child: Text(
                             '${(progress * 100).toInt()}%',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryGreen,
+                              color: colorScheme.secondary,
                             ),
                           ),
                         ),
@@ -517,17 +525,17 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                           ]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         Text(
                           DateFormat.yMMMd(context.locale.toString()).format(DateTime.now()),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -539,18 +547,18 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withValues(alpha: 0.15),
+                color: colorScheme.secondary.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.4)),
+                border: Border.all(color: colorScheme.secondary.withValues(alpha: 0.4)),
               ),
               child: Text(
                 progress == 1.0
                     ? LocaleKeys.taskCompleted.tr()
                     : LocaleKeys.taskPending.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.primaryGreen,
+                  color: colorScheme.secondary,
                 ),
               ),
             ),
@@ -563,6 +571,12 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
         Column(
           children: List.generate(tasks.length, (i) {
             final isDone = _taskStates[i];
+            final cardBg = isDone
+                ? AppColors.getCompletedCardBg(isDark)
+                : colorScheme.surfaceContainerLow;
+            final cardTextColor = isDone
+                ? AppColors.getCompletedTextColor(isDark)
+                : colorScheme.onSurface;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: InkWell(
@@ -572,20 +586,18 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: isDone
-                        ? AppColors.completedBgDark
-                        : const Color(0xFF1E293B),
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isDone
-                          ? AppColors.primaryGreen.withValues(alpha: 0.6)
-                          : const Color(0xFF334155),
+                          ? colorScheme.secondary.withValues(alpha: 0.6)
+                          : colorScheme.outlineVariant,
                       width: 1.2,
                     ),
                     boxShadow: isDone
                         ? [
                             BoxShadow(
-                              color: AppColors.primaryGreen.withValues(alpha: 0.15),
+                              color: colorScheme.secondary.withValues(alpha: 0.14),
                               blurRadius: 10,
                             ),
                           ]
@@ -601,7 +613,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                           shape: BoxShape.circle,
                           color: isDone ? AppColors.primaryGreen : Colors.transparent,
                           border: Border.all(
-                            color: isDone ? AppColors.primaryGreen : const Color(0xFF94A3B8),
+                            color: isDone
+                                ? AppColors.primaryGreen
+                                : colorScheme.outline,
                             width: 1.8,
                           ),
                         ),
@@ -616,9 +630,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: isDone ? const Color(0xFFF8FAFC) : AppColors.textPrimary,
+                            color: cardTextColor,
                             decoration: isDone ? TextDecoration.lineThrough : null,
-                            decorationColor: const Color(0xFF94A3B8),
+                            decorationColor: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -626,8 +640,8 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                         Icons.drag_indicator_rounded,
                         size: 16,
                         color: isDone
-                            ? AppColors.primaryGreen.withValues(alpha: 0.7)
-                            : const Color(0xFF94A3B8),
+                            ? colorScheme.secondary.withValues(alpha: 0.7)
+                            : colorScheme.outline,
                       ),
                     ],
                   ),
@@ -642,6 +656,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
 
   Widget _buildPomodoroPreview() {
     const sounds = AmbientSound.values;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Column(
       children: [
@@ -651,29 +668,29 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColors.primaryCyan.withValues(alpha: 0.14),
+              color: colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: AppColors.primaryCyan.withValues(alpha: 0.35),
+                color: colorScheme.primary.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.hourglass_top_rounded,
                   size: 13,
-                  color: AppColors.primaryCyan,
+                  color: colorScheme.primary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     LocaleKeys.trialBadgeAvailable.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryCyan,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
@@ -685,7 +702,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: AppColors.accentAmber.withValues(alpha: 0.5),
@@ -704,10 +721,10 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                     Expanded(
                       child: Text(
                         LocaleKeys.trialLimitTitle.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -716,9 +733,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                 const SizedBox(height: 6),
                 Text(
                   LocaleKeys.trialLimitMsg.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
                 ),
@@ -736,8 +753,8 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryCyan,
-                      foregroundColor: Colors.black,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -769,8 +786,10 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: _trialExhausted
-                            ? const LinearGradient(
-                                colors: [Color(0xFF475569), Color(0xFF334155)],
+                            ? LinearGradient(
+                                colors: isDark
+                                    ? const [Color(0xFF475569), Color(0xFF334155)]
+                                    : const [Color(0xFF94A3B8), Color(0xFF64748B)],
                               )
                             : AppColors.focusGradient,
                         boxShadow: [
@@ -842,17 +861,17 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: isPlaying
-                                ? AppColors.primaryGreen.withValues(alpha: 0.25)
+                                ? colorScheme.secondary.withValues(alpha: 0.2)
                                 : (isSelected
-                                    ? AppColors.primaryCyan.withValues(alpha: 0.14)
-                                    : AppColors.glassSurface),
+                                    ? colorScheme.primary.withValues(alpha: 0.14)
+                                    : colorScheme.surfaceContainer),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isPlaying
-                                  ? AppColors.primaryGreen
+                                  ? colorScheme.secondary
                                   : (isSelected
-                                      ? AppColors.primaryCyan.withValues(alpha: 0.6)
-                                      : AppColors.glassBorder),
+                                      ? colorScheme.primary.withValues(alpha: 0.6)
+                                      : colorScheme.outlineVariant),
                               width: isPlaying ? 1.3 : 1.0,
                             ),
                           ),
@@ -863,10 +882,10 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                                 sound.icon,
                                 size: 15,
                                 color: isPlaying
-                                    ? AppColors.primaryGreen
+                                    ? colorScheme.secondary
                                     : (isSelected
-                                        ? AppColors.primaryCyan
-                                        : AppColors.textSecondary),
+                                        ? colorScheme.primary
+                                        : colorScheme.onSurfaceVariant),
                               ),
                               const SizedBox(width: 5),
                               Text(
@@ -877,30 +896,30 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                                       ? FontWeight.bold
                                       : FontWeight.w500,
                                   color: isPlaying
-                                      ? AppColors.primaryGreen
+                                      ? colorScheme.secondary
                                       : (isSelected
-                                          ? AppColors.textPrimary
-                                          : AppColors.textSecondary),
+                                          ? colorScheme.onSurface
+                                          : colorScheme.onSurfaceVariant),
                                 ),
                               ),
                               if (isPlaying) ...[
                                 const SizedBox(width: 5),
                                 if (isBuffering)
-                                  const SizedBox(
+                                  SizedBox(
                                     width: 10,
                                     height: 10,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 1.5,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppColors.primaryGreen,
+                                        colorScheme.secondary,
                                       ),
                                     ),
                                   )
                                 else
-                                  const Icon(
+                                  Icon(
                                     Icons.volume_up_rounded,
                                     size: 13,
-                                    color: AppColors.primaryGreen,
+                                    color: colorScheme.secondary,
                                   ),
                               ],
                             ],

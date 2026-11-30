@@ -302,4 +302,25 @@ class LocaleKeys {
   static const String profileDeleteConfirmAction = 'profile_delete_confirm_action';
   static const String profileDeletingAccount = 'profile_deleting_account';
   static const String profileDeletedSuccess = 'profile_deleted_success';
+
+  // Theme System (Auto / System, Light, Dark)
+  static const String themeLabel = 'theme_label';
+  static const String themeSystem = 'theme_system';
+  static const String themeLight = 'theme_light';
+  static const String themeDark = 'theme_dark';
+
+  // Deleted Plans / Trash
+  static const String deletedPlans = 'deleted_plans';
+  static const String restorePlan = 'restore_plan';
+  static const String deletePermanently = 'delete_permanently';
+  static const String emptyTrash = 'empty_trash';
+  static const String trashSubtitle = 'trash_subtitle';
+  static const String trashEmptyTitle = 'trash_empty_title';
+  static const String trashEmptyDesc = 'trash_empty_desc';
+  static const String deletePermanentlyConfirmTitle = 'delete_permanently_confirm_title';
+  static const String deletePermanentlyConfirmMsg = 'delete_permanently_confirm_msg';
+  static const String emptyTrashConfirmTitle = 'empty_trash_confirm_title';
+  static const String emptyTrashConfirmMsg = 'empty_trash_confirm_msg';
+  static const String planRestoredSuccess = 'plan_restored_success';
+  static const String movedToTrashSuccess = 'moved_to_trash_success';
 }

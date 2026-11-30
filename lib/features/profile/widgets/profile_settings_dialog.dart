@@ -289,15 +289,14 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dialogBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final dialogBorder =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textPrimary = isDark ? AppColors.textPrimary : AppColors.textOnLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary;
-    final textMuted = isDark ? AppColors.textMuted : AppColors.textOnLightMuted;
-    final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final dialogBg = colorScheme.surface;
+    final dialogBorder = colorScheme.outlineVariant;
+    final textPrimary = colorScheme.onSurface;
+    final textSecondary = colorScheme.onSurfaceVariant;
+    final textMuted = colorScheme.onSurfaceVariant;
+    final inputBg = colorScheme.surfaceContainer;
 
     final email = _profile?.email ?? SupabaseService.currentUserEmail ?? '-';
     final isTelegramLinked = _profile?.isTelegramLinked ??
@@ -324,10 +323,10 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
           child: SingleChildScrollView(
             padding: EdgeInsets.all(innerPadding),
             child: _isLoading
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
                     child: Center(
-                      child: CircularProgressIndicator(color: AppColors.primaryCyan),
+                      child: CircularProgressIndicator(color: colorScheme.primary),
                     ),
                   )
                 : Form(
@@ -342,12 +341,12 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryCyan.withValues(alpha: 0.15),
+                                color: colorScheme.primary.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.manage_accounts_rounded,
-                                color: AppColors.primaryCyan,
+                                color: colorScheme.primary,
                                 size: 24,
                               ),
                             ),
@@ -421,10 +420,10 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.email_outlined,
                                 size: 18,
-                                color: AppColors.primaryCyan,
+                                color: colorScheme.primary,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -474,10 +473,10 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             fillColor: inputBg,
                             hintText: LocaleKeys.profileFullNameHint.tr(),
                             hintStyle: TextStyle(fontSize: 13, color: textMuted),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.person_outline_rounded,
                               size: 19,
-                              color: AppColors.primaryCyan,
+                              color: colorScheme.primary,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -493,8 +492,8 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: AppColors.primaryCyan,
+                              borderSide: BorderSide(
+                                color: colorScheme.primary,
                                 width: 1.5,
                               ),
                             ),
@@ -524,10 +523,10 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             helperText: LocaleKeys.profilePhoneHelper.tr(),
                             helperMaxLines: 2,
                             helperStyle: TextStyle(fontSize: 11, color: textSecondary),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.phone_android_rounded,
                               size: 19,
-                              color: AppColors.primaryGreen,
+                              color: colorScheme.secondary,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -543,8 +542,8 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: AppColors.primaryGreen,
+                              borderSide: BorderSide(
+                                color: colorScheme.secondary,
                                 width: 1.5,
                               ),
                             ),
@@ -563,12 +562,12 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: isTelegramLinked
-                                ? AppColors.primaryGreen.withValues(alpha: 0.1)
+                                ? colorScheme.secondary.withValues(alpha: 0.1)
                                 : kTelegramBlue.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: isTelegramLinked
-                                  ? AppColors.primaryGreen.withValues(alpha: 0.4)
+                                  ? colorScheme.secondary.withValues(alpha: 0.4)
                                   : kTelegramBlue.withValues(alpha: 0.35),
                             ),
                           ),
@@ -581,7 +580,7 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                                     Icons.send_rounded,
                                     size: 18,
                                     color: isTelegramLinked
-                                        ? AppColors.primaryGreen
+                                        ? colorScheme.secondary
                                         : kTelegramBlue,
                                   ),
                                   const SizedBox(width: 8),
@@ -602,7 +601,7 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: (isTelegramLinked
-                                              ? AppColors.primaryGreen
+                                              ? colorScheme.secondary
                                               : AppColors.accentAmber)
                                           .withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(10),
@@ -615,7 +614,7 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                         color: isTelegramLinked
-                                            ? AppColors.primaryGreen
+                                            ? colorScheme.secondary
                                             : AppColors.accentAmber,
                                       ),
                                     ),
@@ -685,14 +684,14 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                             ElevatedButton.icon(
                               onPressed: isBusy ? null : _saveProfile,
                               icon: _isSaving
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 15,
                                       height: 15,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                          Colors.black,
+                                          colorScheme.onPrimary,
                                         ),
                                       ),
                                     )
@@ -705,8 +704,8 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryCyan,
-                                foregroundColor: Colors.black,
+                                backgroundColor: colorScheme.primary,
+                                foregroundColor: colorScheme.onPrimary,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,

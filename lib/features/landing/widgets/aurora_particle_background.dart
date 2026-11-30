@@ -50,6 +50,10 @@ class _AuroraParticleBackgroundState extends State<AuroraParticleBackground>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final baseBg = theme.scaffoldBackgroundColor;
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -57,6 +61,8 @@ class _AuroraParticleBackgroundState extends State<AuroraParticleBackground>
           painter: _AuroraPainter(
             progress: _controller.value,
             particles: _particles,
+            isDark: isDark,
+            baseBg: baseBg,
           ),
           child: child,
         );
@@ -87,10 +93,14 @@ class _Particle {
 class _AuroraPainter extends CustomPainter {
   final double progress;
   final List<_Particle> particles;
+  final bool isDark;
+  final Color baseBg;
 
   _AuroraPainter({
     required this.progress,
     required this.particles,
+    required this.isDark,
+    required this.baseBg,
   });
 
   @override
@@ -99,22 +109,24 @@ class _AuroraPainter extends CustomPainter {
     final h = size.height;
     if (w <= 0 || h <= 0) return;
 
-    // Dark sleek foundation
-    final bgPaint = Paint()..color = AppColors.darkBg;
+    // Theme-aware foundation
+    final bgPaint = Paint()..color = baseBg;
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
 
     final t = progress * 2 * math.pi;
+    final orbScale = isDark ? 1.0 : 0.65;
 
-    // 1. Cyan Aurora Orb (Top-Left drifting)
+    // 1. Cyan/Sky Aurora Orb (Top-Left drifting)
     final orb1Center = Offset(
       w * 0.22 + 60 * math.cos(t),
       h * 0.18 + 40 * math.sin(t),
     );
+    final orb1Color = isDark ? AppColors.primaryCyan : AppColors.primaryBlueLight;
     final orb1Paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.primaryCyan.withValues(alpha: 0.16),
-          AppColors.primaryCyan.withValues(alpha: 0.05),
+          orb1Color.withValues(alpha: 0.16 * orbScale),
+          orb1Color.withValues(alpha: 0.05 * orbScale),
           Colors.transparent,
         ],
         stops: const [0.0, 0.45, 1.0],
@@ -129,8 +141,8 @@ class _AuroraPainter extends CustomPainter {
     final orb2Paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.accentIndigo.withValues(alpha: 0.14),
-          AppColors.accentIndigo.withValues(alpha: 0.04),
+          AppColors.accentIndigo.withValues(alpha: 0.14 * orbScale),
+          AppColors.accentIndigo.withValues(alpha: 0.04 * orbScale),
           Colors.transparent,
         ],
         stops: const [0.0, 0.5, 1.0],
@@ -145,8 +157,8 @@ class _AuroraPainter extends CustomPainter {
     final orb3Paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.primaryGreen.withValues(alpha: 0.12),
-          AppColors.primaryGreen.withValues(alpha: 0.03),
+          AppColors.primaryGreen.withValues(alpha: 0.12 * orbScale),
+          AppColors.primaryGreen.withValues(alpha: 0.03 * orbScale),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -161,7 +173,7 @@ class _AuroraPainter extends CustomPainter {
     final orb4Paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.accentAmber.withValues(alpha: 0.09),
+          AppColors.accentAmber.withValues(alpha: 0.09 * orbScale),
           Colors.transparent,
         ],
         stops: const [0.0, 1.0],
@@ -169,19 +181,27 @@ class _AuroraPainter extends CustomPainter {
     canvas.drawCircle(orb4Center, w * 0.30, orb4Paint);
 
     // 5. Floating Dust / Star Particles
+    final particleColor = isDark ? Colors.white : AppColors.primaryBlueLight;
+    final particleAlphaScale = isDark ? 1.0 : 0.30;
     for (final p in particles) {
       final currentY = (p.y - progress * p.speed) % 1.0;
       final currentX = (p.x + 0.02 * math.sin(t * 2 + p.phase)) % 1.0;
       final offset = Offset(currentX * w, currentY * h);
 
       final particlePaint = Paint()
-        ..color = Colors.white.withValues(alpha: p.opacity * (0.7 + 0.3 * math.sin(t * 3 + p.phase)));
+        ..color = particleColor.withValues(
+          alpha: p.opacity *
+              particleAlphaScale *
+              (0.7 + 0.3 * math.sin(t * 3 + p.phase)),
+        );
       canvas.drawCircle(offset, p.radius, particlePaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _AuroraPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.isDark != isDark ||
+        oldDelegate.baseBg != baseBg;
   }
 }

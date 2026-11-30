@@ -86,6 +86,8 @@ class NoteModel {
   final PriorityLevel priority;
   final bool isCompleted;
   final DateTime? reminderTime;
+  final bool isDeleted;
+  final DateTime? deletedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -99,6 +101,8 @@ class NoteModel {
     this.priority = PriorityLevel.medium,
     this.isCompleted = false,
     this.reminderTime,
+    this.isDeleted = false,
+    this.deletedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   })  : createdAt = createdAt ?? DateTime.now(),
@@ -106,7 +110,7 @@ class NoteModel {
 
   /// Determines if an uncompleted plan has passed its period deadline at midnight (00:00)
   bool isOverdue([DateTime? referenceTime]) {
-    if (isCompleted) return false;
+    if (isCompleted || isDeleted) return false;
     final now = referenceTime ?? DateTime.now();
     final todayMidnight = DateTime(now.year, now.month, now.day);
 
@@ -147,6 +151,9 @@ class NoteModel {
     bool? isCompleted,
     DateTime? reminderTime,
     bool clearReminderTime = false,
+    bool? isDeleted,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -160,6 +167,8 @@ class NoteModel {
       priority: priority ?? this.priority,
       isCompleted: isCompleted ?? this.isCompleted,
       reminderTime: clearReminderTime ? null : (reminderTime ?? this.reminderTime),
+      isDeleted: isDeleted ?? this.isDeleted,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? DateTime.now(),
     );
@@ -174,6 +183,8 @@ class NoteModel {
       'target_date': targetDate.toIso8601String(),
       'priority': priority.name,
       'is_completed': isCompleted,
+      'is_deleted': isDeleted,
+      'deleted_at': deletedAt?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
@@ -200,6 +211,10 @@ class NoteModel {
       isCompleted: map['is_completed'] == true || map['is_completed'] == 1,
       reminderTime: map['reminder_time'] != null
           ? DateTime.tryParse(map['reminder_time'].toString())
+          : null,
+      isDeleted: map['is_deleted'] == true || map['is_deleted'] == 1,
+      deletedAt: map['deleted_at'] != null
+          ? DateTime.tryParse(map['deleted_at'].toString())
           : null,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now()

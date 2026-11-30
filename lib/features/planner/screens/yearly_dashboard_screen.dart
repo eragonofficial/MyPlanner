@@ -79,8 +79,12 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return map;
   }
 
-  Color _getHeatmapColor(int count) {
-    if (count == 0) return AppColors.glassSurface;
+  Color _getHeatmapColor(BuildContext context, int count) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    if (count == 0) {
+      return isDark ? AppColors.glassSurface : theme.colorScheme.surfaceContainerHigh;
+    }
     if (count == 1) return AppColors.primaryGreen.withValues(alpha: 0.35);
     if (count == 2) return AppColors.primaryGreen.withValues(alpha: 0.65);
     return AppColors.primaryGreen;
@@ -104,9 +108,11 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     final daysInYear = PlannerController.daysInYear(_selectedYear);
 
     final isDesktop = Responsive.isDesktop(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
         leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
@@ -123,7 +129,11 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
             Flexible(
               child: Text(
                 LocaleKeys.dashboardTitle.tr(),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: colorScheme.onSurface,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -178,19 +188,20 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
   Widget _buildYearSelector({required bool isLeap, required int daysInYear}) {
     final now = DateTime.now();
     final isCurrentYear = _selectedYear == now.year;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
             onPressed: () {
               setState(() {
                 _selectedYear--;
@@ -206,21 +217,25 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                 children: [
                   Text(
                     '$_selectedYear',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: isLeap ? AppColors.accentAmber.withValues(alpha: 0.2) : AppColors.glassSurface,
+                      color: isLeap
+                          ? AppColors.accentAmber.withValues(alpha: 0.2)
+                          : colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: isLeap ? AppColors.accentAmber.withValues(alpha: 0.5) : AppColors.glassBorder,
+                        color: isLeap
+                            ? AppColors.accentAmber.withValues(alpha: 0.5)
+                            : colorScheme.outlineVariant,
                       ),
                     ),
                     child: Text(
@@ -228,7 +243,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: isLeap ? AppColors.accentAmber : AppColors.textMuted,
+                        color: isLeap
+                            ? AppColors.accentAmber
+                            : colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -240,7 +257,7 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                 children: [
                   Text(
                     LocaleKeys.daysCount.tr(args: ['$daysInYear']),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                   ),
                   if (!isCurrentYear) ...[
                     const SizedBox(width: 8),
@@ -253,10 +270,10 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                       },
                       child: Text(
                         LocaleKeys.thisYear.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryCyan,
+                          color: colorScheme.primary,
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -267,7 +284,7 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
             onPressed: () {
               setState(() {
                 _selectedYear++;
@@ -287,19 +304,26 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     required int streak,
     required int daysInYear,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.darkBgSecondary,
-            AppColors.darkBgCard.withValues(alpha: 0.9),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: colorScheme.surface,
+        gradient: isDark
+            ? LinearGradient(
+                colors: [
+                  colorScheme.surface,
+                  colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : null,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,10 +333,10 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
             children: [
               Text(
                 LocaleKeys.yearOverview.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               // Active streak badge with living flame pulse
@@ -365,16 +389,16 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                         child: CircularProgressIndicator(
                           value: animVal,
                           strokeWidth: 7,
-                          backgroundColor: AppColors.glassSurface,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
+                          backgroundColor: colorScheme.surfaceContainerHigh,
+                          valueColor: AlwaysStoppedAnimation<Color>(colorScheme.secondary),
                         ),
                       ),
                       Text(
                         '${(animVal * 100).toInt()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -389,19 +413,19 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                   children: [
                     Text(
                       '$completed / $total',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       LocaleKeys.completedCount.tr(args: ['$completed', '$total']),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -417,16 +441,17 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
   Widget _buildPeriodBreakdown(List<NoteModel> yearNotes) {
     final isMobile = Responsive.isMobile(context);
     final isDesktop = Responsive.isDesktop(context);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           LocaleKeys.periodBreakdown.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 12),
@@ -478,13 +503,14 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     final completed = periodNotes.where((n) => n.isCompleted).length;
     final rate = total > 0 ? (completed / total) : 0.0;
     final percent = (rate * 100).toInt();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: TweenAnimationBuilder<double>(
         key: ValueKey('breakdown_${_selectedYear}_${period.name}_$percent'),
@@ -500,18 +526,18 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                 children: [
                   Text(
                     period.labelKey.tr(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     '${(animRate * 100).toInt()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryCyan,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ],
@@ -522,14 +548,14 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                 child: LinearProgressIndicator(
                   value: animRate,
                   minHeight: 5,
-                  backgroundColor: AppColors.glassSurface,
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryCyan),
+                  backgroundColor: colorScheme.surfaceContainerHigh,
+                  valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 '$completed / $total',
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
               ),
             ],
           );
@@ -541,6 +567,7 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
   Widget _buildHeatmapSection(Map<String, int> completionMap, int daysInYear) {
     final locale = context.locale.toString();
     final now = DateTime.now();
+    final colorScheme = Theme.of(context).colorScheme;
 
     // Start Jan 1 and End Dec 31
     final startDate = DateTime(_selectedYear, 1, 1);
@@ -573,9 +600,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -591,10 +618,10 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
               children: [
                 Text(
                   LocaleKeys.activityHeatmap.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 // Legend
@@ -603,20 +630,20 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                   children: [
                     Text(
                       LocaleKeys.heatmapLegendLess.tr(),
-                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 10, color: colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(width: 4),
-                    _buildLegendBox(0),
+                    _buildLegendBox(context, 0),
                     const SizedBox(width: 2),
-                    _buildLegendBox(1),
+                    _buildLegendBox(context, 1),
                     const SizedBox(width: 2),
-                    _buildLegendBox(2),
+                    _buildLegendBox(context, 2),
                     const SizedBox(width: 2),
-                    _buildLegendBox(3),
+                    _buildLegendBox(context, 3),
                     const SizedBox(width: 4),
                     Text(
                       LocaleKeys.heatmapLegendMore.tr(),
-                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 10, color: colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -649,13 +676,13 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                           padding: const EdgeInsets.only(top: 18, right: 6),
                           child: Column(
                             children: [
-                              _buildWeekdayLabel('M', rowHeight),
+                              _buildWeekdayLabel(context, 'M', rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel('W', rowHeight),
+                              _buildWeekdayLabel(context, 'W', rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel('F', rowHeight),
+                              _buildWeekdayLabel(context, 'F', rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel('S', rowHeight),
+                              _buildWeekdayLabel(context, 'S', rowHeight),
                             ],
                           ),
                         ),
@@ -678,10 +705,10 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                                               alignment: Alignment.centerLeft,
                                               child: Text(
                                                 label,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 9,
                                                   fontWeight: FontWeight.bold,
-                                                  color: AppColors.textMuted,
+                                                  color: colorScheme.onSurfaceVariant,
                                                 ),
                                               ),
                                             )
@@ -733,31 +760,31 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                                               height: cellSize,
                                               margin: const EdgeInsets.all(1.5),
                                               decoration: BoxDecoration(
-                                                color: _getHeatmapColor(count),
+                                                color: _getHeatmapColor(context, count),
                                                 borderRadius:
                                                     BorderRadius.circular(3),
                                                 border: isSelected
                                                     ? Border.all(
-                                                        color: Colors.white,
+                                                        color: colorScheme.onSurface,
                                                         width: 1.5,
                                                       )
                                                     : (isToday
                                                         ? Border.all(
                                                             color:
-                                                                AppColors.primaryCyan,
+                                                                colorScheme.primary,
                                                             width: 1.2,
                                                           )
                                                         : Border.all(
-                                                            color: AppColors
-                                                                .glassBorder
-                                                                .withValues(alpha: 0.25),
+                                                            color: colorScheme
+                                                                .outlineVariant
+                                                                .withValues(alpha: 0.45),
                                                             width: 0.5,
                                                           )),
                                                 boxShadow: isToday
                                                     ? [
                                                         BoxShadow(
-                                                          color: AppColors.primaryCyan
-                                                              .withValues(alpha: 0.4),
+                                                          color: colorScheme.primary
+                                                              .withValues(alpha: 0.35),
                                                           blurRadius: 4,
                                                         ),
                                                       ]
@@ -789,13 +816,13 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.35)),
+                border: Border.all(color: colorScheme.primary.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primaryCyan),
+                  Icon(Icons.info_outline_rounded, size: 16, color: colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -803,10 +830,10 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                         '$_selectedHeatmapCount',
                         DateFormat.yMMMd(locale).format(_selectedHeatmapDate!),
                       ]),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -818,28 +845,29 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     );
   }
 
-  Widget _buildWeekdayLabel(String text, double height) {
+  Widget _buildWeekdayLabel(BuildContext context, String text, double height) {
+    final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
       height: height,
       child: Center(
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 9,
             fontWeight: FontWeight.bold,
-            color: AppColors.textMuted,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildLegendBox(int level) {
+  Widget _buildLegendBox(BuildContext context, int level) {
     return Container(
       width: 10,
       height: 10,
       decoration: BoxDecoration(
-        color: _getHeatmapColor(level),
+        color: _getHeatmapColor(context, level),
         borderRadius: BorderRadius.circular(2),
       ),
     );

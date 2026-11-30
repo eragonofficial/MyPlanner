@@ -515,29 +515,44 @@ class SupabaseService {
     final supabase = client;
     if (supabase == null) return false;
 
-    try {
-      final payload = Map<String, dynamic>.from(noteData);
-      if (isAuthenticated && currentUserId != null) {
-        payload[SupabaseConstants.colUserId] = currentUserId;
-      }
+    final payload = Map<String, dynamic>.from(noteData);
+    if (isAuthenticated && currentUserId != null) {
+      payload[SupabaseConstants.colUserId] = currentUserId;
+    }
 
+    try {
       await supabase
           .from(SupabaseConstants.tableNameNotes)
           .upsert(payload, onConflict: SupabaseConstants.colId);
       return true;
     } catch (e) {
       debugPrint('Supabase upsert error: $e');
+      // Tier 2: Strip soft-delete columns if DB migration is not yet applied (keep user_id for RLS)
       try {
-        final fallbackPayload = Map<String, dynamic>.from(noteData)
-          ..remove(SupabaseConstants.colUserId)
-          ..remove(SupabaseConstants.colReminderTime);
+        final noTrashPayload = Map<String, dynamic>.from(payload)
+          ..remove(SupabaseConstants.colIsDeleted)
+          ..remove(SupabaseConstants.colDeletedAt);
         await supabase
             .from(SupabaseConstants.tableNameNotes)
-            .upsert(fallbackPayload, onConflict: SupabaseConstants.colId);
+            .upsert(noTrashPayload, onConflict: SupabaseConstants.colId);
         return true;
-      } catch (err) {
-        debugPrint('Supabase fallback upsert error: $err');
-        return false;
+      } catch (tier2Err) {
+        debugPrint('Supabase tier-2 upsert error: $tier2Err');
+        // Tier 3: Strip optional columns if legacy schema omits user_id / reminder_time
+        try {
+          final fallbackPayload = Map<String, dynamic>.from(payload)
+            ..remove(SupabaseConstants.colUserId)
+            ..remove(SupabaseConstants.colReminderTime)
+            ..remove(SupabaseConstants.colIsDeleted)
+            ..remove(SupabaseConstants.colDeletedAt);
+          await supabase
+              .from(SupabaseConstants.tableNameNotes)
+              .upsert(fallbackPayload, onConflict: SupabaseConstants.colId);
+          return true;
+        } catch (err) {
+          debugPrint('Supabase fallback upsert error: $err');
+          return false;
+        }
       }
     }
   }
@@ -552,12 +567,12 @@ class SupabaseService {
     final supabase = client;
     if (supabase == null) return false;
 
-    try {
-      final payload = Map<String, dynamic>.from(noteData);
-      if (isAuthenticated && currentUserId != null) {
-        payload[SupabaseConstants.colUserId] = currentUserId;
-      }
+    final payload = Map<String, dynamic>.from(noteData);
+    if (isAuthenticated && currentUserId != null) {
+      payload[SupabaseConstants.colUserId] = currentUserId;
+    }
 
+    try {
       await supabase
           .from(SupabaseConstants.tableNameNotes)
           .update(payload)
@@ -565,18 +580,34 @@ class SupabaseService {
       return true;
     } catch (e) {
       debugPrint('Supabase update error: $e');
+      // Tier 2: Strip soft-delete columns if DB migration is not yet applied (keep user_id for RLS)
       try {
-        final fallbackPayload = Map<String, dynamic>.from(noteData)
-          ..remove(SupabaseConstants.colUserId)
-          ..remove(SupabaseConstants.colReminderTime);
+        final noTrashPayload = Map<String, dynamic>.from(payload)
+          ..remove(SupabaseConstants.colIsDeleted)
+          ..remove(SupabaseConstants.colDeletedAt);
         await supabase
             .from(SupabaseConstants.tableNameNotes)
-            .update(fallbackPayload)
+            .update(noTrashPayload)
             .eq(SupabaseConstants.colId, id);
         return true;
-      } catch (err) {
-        debugPrint('Supabase fallback update error: $err');
-        return false;
+      } catch (tier2Err) {
+        debugPrint('Supabase tier-2 update error: $tier2Err');
+        // Tier 3: Strip optional columns if legacy schema omits user_id / reminder_time
+        try {
+          final fallbackPayload = Map<String, dynamic>.from(payload)
+            ..remove(SupabaseConstants.colUserId)
+            ..remove(SupabaseConstants.colReminderTime)
+            ..remove(SupabaseConstants.colIsDeleted)
+            ..remove(SupabaseConstants.colDeletedAt);
+          await supabase
+              .from(SupabaseConstants.tableNameNotes)
+              .update(fallbackPayload)
+              .eq(SupabaseConstants.colId, id);
+          return true;
+        } catch (err) {
+          debugPrint('Supabase fallback update error: $err');
+          return false;
+        }
       }
     }
   }
@@ -614,6 +645,23 @@ class SupabaseService {
       return true;
     } catch (e) {
       debugPrint('Supabase delete error: $e');
+      return false;
+    }
+  }
+
+  // Permanently delete multiple notes from Supabase (used by Clear Trash)
+  static Future<bool> deleteNotes(List<String> ids) async {
+    final supabase = client;
+    if (supabase == null || ids.isEmpty) return false;
+
+    try {
+      await supabase
+          .from(SupabaseConstants.tableNameNotes)
+          .delete()
+          .inFilter(SupabaseConstants.colId, ids);
+      return true;
+    } catch (e) {
+      debugPrint('Supabase bulk delete error: $e');
       return false;
     }
   }

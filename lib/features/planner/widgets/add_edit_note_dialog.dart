@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../models/note_model.dart';
@@ -59,6 +58,7 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
   }
 
   Future<void> _pickDate() async {
+    final theme = Theme.of(context);
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
@@ -66,14 +66,7 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
       lastDate: DateTime(2035),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.primaryCyan,
-              onPrimary: Colors.black,
-              surface: AppColors.darkBgSecondary,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: theme,
           child: child!,
         );
       },
@@ -100,20 +93,14 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
     final initialTime = _selectedReminderTime != null
         ? TimeOfDay(hour: _selectedReminderTime!.hour, minute: _selectedReminderTime!.minute)
         : TimeOfDay.now();
+    final theme = Theme.of(context);
 
     final picked = await showTimePicker(
       context: context,
       initialTime: initialTime,
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.primaryCyan,
-              onPrimary: Colors.black,
-              surface: AppColors.darkBgSecondary,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: theme,
           child: child!,
         );
       },
@@ -156,12 +143,13 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.existingNote != null;
     final dateFormat = DateFormat.yMMMd(context.locale.toString());
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Dialog(
-      backgroundColor: AppColors.darkBgSecondary,
+      backgroundColor: colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.glassBorder),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
@@ -183,15 +171,15 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                         child: Text(
                           isEditing ? LocaleKeys.editTask.tr() : LocaleKeys.newTask.tr(),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: AppColors.textMuted, size: 20),
+                        icon: Icon(Icons.close, color: colorScheme.onSurfaceVariant, size: 20),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
@@ -202,7 +190,7 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                 TextFormField(
                   controller: _titleController,
                   autofocus: !isEditing,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: LocaleKeys.taskTitle.tr(),
                     hintText: LocaleKeys.taskTitleHint.tr(),
@@ -220,7 +208,7 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                 TextFormField(
                   controller: _descController,
                   maxLines: 3,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: colorScheme.onSurface),
                   decoration: InputDecoration(
                     labelText: LocaleKeys.taskDesc.tr(),
                     hintText: LocaleKeys.taskDescHint.tr(),
@@ -232,10 +220,10 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                 // Period Selection Chips
                 Text(
                   LocaleKeys.plannerTitle.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -249,15 +237,15 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                       onSelected: (val) {
                         if (val) setState(() => _selectedPeriod = period);
                       },
-                      selectedColor: AppColors.primaryCyan.withOpacity(0.2),
-                      backgroundColor: AppColors.glassSurface,
+                      selectedColor: colorScheme.primary.withValues(alpha: 0.18),
+                      backgroundColor: colorScheme.surfaceContainer,
                       labelStyle: TextStyle(
                         fontSize: 12,
-                        color: selected ? AppColors.primaryCyan : AppColors.textSecondary,
+                        color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                       ),
                       side: BorderSide(
-                        color: selected ? AppColors.primaryCyan : AppColors.glassBorder,
+                        color: selected ? colorScheme.primary : colorScheme.outlineVariant,
                       ),
                     );
                   }).toList(),
@@ -267,10 +255,10 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                 // Priority Selection
                 Text(
                   LocaleKeys.taskPriority.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -285,10 +273,10 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: selected ? p.color.withValues(alpha: 0.2) : AppColors.glassSurface,
+                            color: selected ? p.color.withValues(alpha: 0.18) : colorScheme.surfaceContainer,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: selected ? p.color : AppColors.glassBorder,
+                              color: selected ? p.color : colorScheme.outlineVariant,
                               width: selected ? 1.5 : 1,
                             ),
                           ),
@@ -298,7 +286,7 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                              color: selected ? p.color : AppColors.textSecondary,
+                              color: selected ? p.color : colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -314,36 +302,36 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: AppColors.glassSurface,
+                      color: colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.glassBorder),
+                      border: Border.all(color: colorScheme.outlineVariant),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_month_outlined,
-                              color: AppColors.primaryCyan,
+                              color: colorScheme.primary,
                               size: 20,
                             ),
                             const SizedBox(width: 10),
                             Text(
                               LocaleKeys.taskDate.tr(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: AppColors.textSecondary,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
                         Text(
                           dateFormat.format(_selectedDate),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryCyan,
+                            color: colorScheme.primary,
                           ),
                         ),
                       ],
@@ -359,13 +347,13 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: _selectedReminderTime != null
-                          ? AppColors.primaryCyan.withOpacity(0.12)
-                          : AppColors.glassSurface,
+                          ? colorScheme.primary.withValues(alpha: 0.12)
+                          : colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _selectedReminderTime != null
-                            ? AppColors.primaryCyan.withOpacity(0.5)
-                            : AppColors.glassBorder,
+                            ? colorScheme.primary.withValues(alpha: 0.5)
+                            : colorScheme.outlineVariant,
                       ),
                     ),
                     child: Row(
@@ -378,8 +366,8 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                                   ? Icons.alarm_on_rounded
                                   : Icons.alarm_add_rounded,
                               color: _selectedReminderTime != null
-                                  ? AppColors.primaryCyan
-                                  : AppColors.textSecondary,
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurfaceVariant,
                               size: 20,
                             ),
                             const SizedBox(width: 10),
@@ -388,8 +376,8 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                               style: TextStyle(
                                 fontSize: 14,
                                 color: _selectedReminderTime != null
-                                    ? AppColors.textPrimary
-                                    : AppColors.textSecondary,
+                                    ? colorScheme.onSurface
+                                    : colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -406,18 +394,18 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: _selectedReminderTime != null
-                                    ? AppColors.primaryCyan
-                                    : AppColors.textMuted,
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurfaceVariant,
                               ),
                             ),
                             if (_selectedReminderTime != null) ...[
                               const SizedBox(width: 6),
                               GestureDetector(
                                 onTap: _clearReminder,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.close_rounded,
                                   size: 18,
-                                  color: AppColors.textMuted,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -438,8 +426,8 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textSecondary,
-                            side: const BorderSide(color: AppColors.glassBorder),
+                            foregroundColor: colorScheme.onSurfaceVariant,
+                            side: BorderSide(color: colorScheme.outlineVariant),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -456,8 +444,8 @@ class _AddEditNoteDialogState extends State<AddEditNoteDialog> {
                         child: ElevatedButton(
                           onPressed: _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryCyan,
-                            foregroundColor: Colors.black,
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             elevation: 0,
                             shape: RoundedRectangleBorder(

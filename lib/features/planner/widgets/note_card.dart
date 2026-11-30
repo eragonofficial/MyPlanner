@@ -73,18 +73,20 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
     final dateFormat = DateFormat.yMMMd(context.locale.toString());
     final formattedDate = dateFormat.format(note.targetDate);
     final isOverdue = note.isOverdue();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     final titleColor = note.isCompleted
         ? AppColors.getCompletedTextColor(isDark)
-        : (isDark ? AppColors.textPrimary : AppColors.textOnLight);
+        : colorScheme.onSurface;
     final strikethroughColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF047857);
     final descColor = note.isCompleted
         ? (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF065F46))
-        : (isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary);
+        : colorScheme.onSurfaceVariant;
     final metaColor = note.isCompleted
         ? (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF047857))
-        : (isDark ? AppColors.textMuted : AppColors.textOnLightMuted);
+        : colorScheme.onSurfaceVariant;
     final barColor = note.isCompleted
         ? (isDark ? AppColors.primaryGreen : const Color(0xFF059669))
         : (isOverdue ? AppColors.accentRed : note.priority.color);
@@ -105,7 +107,10 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
           ),
           child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
         ),
-        onDismissed: (_) => widget.onDelete(),
+        confirmDismiss: (_) async {
+          widget.onDelete();
+          return false;
+        },
         child: AnimatedBuilder(
           animation: _celebrationController,
           builder: (context, child) {
@@ -114,7 +119,7 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
 
             final cardBg = note.isCompleted
                 ? AppColors.getCompletedCardBg(isDark)
-                : (isDark ? AppColors.darkBgCard : Colors.white);
+                : colorScheme.surface;
             final cardBorderColor = isCelebrating
                 ? AppColors.primaryGreen.withValues(
                     alpha: 0.4 + 0.5 * math.sin(celebrationVal * math.pi),
@@ -123,7 +128,7 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                     ? (isDark ? AppColors.primaryGreen.withValues(alpha: 0.35) : const Color(0xFF6EE7B7))
                     : (isOverdue
                         ? AppColors.accentRed.withValues(alpha: 0.4)
-                        : note.priority.color.withValues(alpha: _isHovered ? 0.6 : 0.3)));
+                        : note.priority.color.withValues(alpha: _isHovered ? 0.6 : (isDark ? 0.3 : 0.45))));
 
             return AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -149,9 +154,15 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                   else if (_isHovered)
                     BoxShadow(
                       color: (isOverdue ? AppColors.accentRed : note.priority.color)
-                          .withValues(alpha: 0.20),
+                          .withValues(alpha: isDark ? 0.20 : 0.14),
                       blurRadius: 14,
                       offset: const Offset(0, 4),
+                    )
+                  else if (!isDark)
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                 ],
               ),
@@ -212,7 +223,7 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                                   ? AppColors.primaryGreen
                                                   : (isOverdue
                                                       ? AppColors.accentRed
-                                                      : AppColors.textSecondary),
+                                                      : colorScheme.onSurfaceVariant),
                                               width: 2,
                                             ),
                                             boxShadow: isCelebrating
@@ -298,15 +309,15 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                               ),
                               // Actions Menu (Reschedule / Edit / Delete)
                               PopupMenuButton<String>(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.more_vert,
-                                  color: AppColors.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                   size: 20,
                                 ),
-                                color: AppColors.darkBgSecondary,
+                                color: colorScheme.surface,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
-                                  side: const BorderSide(color: AppColors.glassBorder),
+                                  side: BorderSide(color: colorScheme.outlineVariant),
                                 ),
                                 onSelected: (val) {
                                   if (val == 'reschedule' && widget.onReschedule != null) {
@@ -321,13 +332,13 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                       value: 'reschedule',
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.event_repeat_rounded,
-                                              size: 18, color: AppColors.primaryCyan),
+                                          Icon(Icons.event_repeat_rounded,
+                                              size: 18, color: colorScheme.primary),
                                           const SizedBox(width: 8),
                                           Text(LocaleKeys.rescheduleToToday.tr(),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColors.primaryCyan,
+                                                  color: colorScheme.primary,
                                                   fontWeight: FontWeight.bold)),
                                         ],
                                       ),
@@ -336,29 +347,32 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                     value: 'edit',
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.edit_outlined,
-                                            size: 18, color: AppColors.primaryCyan),
+                                        Icon(Icons.edit_outlined,
+                                            size: 18, color: colorScheme.primary),
                                         const SizedBox(width: 8),
                                         Text(LocaleKeys.editTask.tr(),
-                                            style: const TextStyle(fontSize: 14)),
-                                    ],
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: colorScheme.onSurface,
+                                            )),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.delete_outline,
-                                          size: 18, color: AppColors.accentRed),
-                                      const SizedBox(width: 8),
-                                      Text(LocaleKeys.delete.tr(),
-                                          style: const TextStyle(
-                                              fontSize: 14, color: AppColors.accentRed)),
-                                    ],
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.delete_outline,
+                                            size: 18, color: AppColors.accentRed),
+                                        const SizedBox(width: 8),
+                                        Text(LocaleKeys.delete.tr(),
+                                            style: const TextStyle(
+                                                fontSize: 14, color: AppColors.accentRed)),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -414,7 +428,7 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                     size: 13,
                                     color: note.isCompleted
                                         ? metaColor
-                                        : AppColors.primaryCyan,
+                                        : colorScheme.primary,
                                   ),
                                   const SizedBox(width: 3),
                                   Text(
@@ -424,7 +438,7 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                       fontWeight: FontWeight.w600,
                                       color: note.isCompleted
                                           ? metaColor
-                                          : AppColors.primaryCyan,
+                                          : colorScheme.primary,
                                     ),
                                   ),
                                 ],
@@ -441,25 +455,25 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primaryCyan.withValues(alpha: 0.15),
+                                    color: colorScheme.primary.withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: AppColors.primaryCyan.withValues(alpha: 0.4),
+                                      color: colorScheme.primary.withValues(alpha: 0.4),
                                       width: 0.8,
                                     ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.event_repeat_rounded,
-                                          size: 13, color: AppColors.primaryCyan),
+                                      Icon(Icons.event_repeat_rounded,
+                                          size: 13, color: colorScheme.primary),
                                       const SizedBox(width: 4),
                                       Text(
                                         LocaleKeys.rescheduleToToday.tr(),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
-                                          color: AppColors.primaryCyan,
+                                          color: colorScheme.primary,
                                         ),
                                       ),
                                     ],

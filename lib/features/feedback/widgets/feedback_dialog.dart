@@ -121,13 +121,14 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
     Navigator.of(context).pop(); // Close feedback dialog
 
     // Show Thank You Success Dialog
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFF334155)),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -135,31 +136,31 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withValues(alpha: 0.15),
+                color: colorScheme.secondary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_circle_rounded,
-                color: AppColors.primaryGreen,
+                color: colorScheme.secondary,
                 size: 48,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               LocaleKeys.feedbackSuccessTitle.tr(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               LocaleKeys.feedbackSuccessMsg.tr(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -168,8 +169,8 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryCyan,
-                foregroundColor: Colors.black,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -188,15 +189,17 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final isAuthenticated = SupabaseService.isAuthenticated;
 
-    final dialogBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final dialogBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textPrimary = isDark ? AppColors.textPrimary : AppColors.textOnLight;
-    final textSecondary = isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary;
-    final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final inputBorder = isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
+    final dialogBg = colorScheme.surface;
+    final dialogBorder = colorScheme.outlineVariant;
+    final textPrimary = colorScheme.onSurface;
+    final textSecondary = colorScheme.onSurfaceVariant;
+    final inputBg = colorScheme.surfaceContainer;
+    final inputBorder = colorScheme.outlineVariant;
 
     final innerPadding = MediaQuery.sizeOf(context).width < 360 ? 18.0 : 24.0;
 
@@ -225,12 +228,12 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryCyan.withValues(alpha: 0.15),
+                        color: colorScheme.primary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.rate_review_rounded,
-                        color: AppColors.primaryCyan,
+                        color: colorScheme.primary,
                         size: 24,
                       ),
                     ),
@@ -273,18 +276,18 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryCyan.withValues(alpha: 0.12),
+                      color: colorScheme.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppColors.primaryCyan.withValues(alpha: 0.35),
+                        color: colorScheme.primary.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.verified_user_rounded,
                           size: 18,
-                          color: AppColors.primaryCyan,
+                          color: colorScheme.primary,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -296,7 +299,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark ? AppColors.textMuted : AppColors.textOnLightMuted,
+                                  color: textSecondary,
                                 ),
                               ),
                               Text(
@@ -335,10 +338,10 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                         fontSize: 13,
                         color: isDark ? AppColors.textMuted : AppColors.textOnLightMuted,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.alternate_email_rounded,
                         size: 18,
-                        color: AppColors.primaryCyan,
+                        color: colorScheme.primary,
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       border: OutlineInputBorder(
@@ -351,7 +354,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primaryCyan, width: 1.5),
+                        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                       ),
                     ),
                     validator: (val) {
@@ -386,11 +389,11 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primaryCyan.withValues(alpha: 0.18)
+                                ? colorScheme.primary.withValues(alpha: 0.16)
                                 : inputBg,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? AppColors.primaryCyan : inputBorder,
+                              color: isSelected ? colorScheme.primary : inputBorder,
                               width: isSelected ? 1.5 : 1.0,
                             ),
                           ),
@@ -400,7 +403,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                               Icon(
                                 _getCategoryIcon(cat),
                                 size: 18,
-                                color: isSelected ? AppColors.primaryCyan : textSecondary,
+                                color: isSelected ? colorScheme.primary : textSecondary,
                               ),
                               const SizedBox(height: 4),
                               Text(
@@ -408,7 +411,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                  color: isSelected ? AppColors.primaryCyan : textPrimary,
+                                  color: isSelected ? colorScheme.primary : textPrimary,
                                 ),
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
@@ -492,7 +495,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primaryCyan, width: 1.5),
+                      borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                     ),
                   ),
                   validator: (val) {
@@ -523,8 +526,8 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     ElevatedButton(
                       onPressed: _isSubmitting ? null : _handleSubmit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryCyan,
-                        foregroundColor: Colors.black,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -535,12 +538,12 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
+                                SizedBox(
                                   width: 14,
                                   height: 14,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                                    valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
                                   ),
                                 ),
                                 const SizedBox(width: 8),

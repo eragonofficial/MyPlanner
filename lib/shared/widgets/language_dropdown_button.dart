@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/localization/language_manager.dart';
 import '../../core/localization/locale_keys.dart';
 
@@ -27,31 +26,31 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final currentLocale = context.locale;
 
     final bgColor = isDark
-        ? const Color(0xFF1E293B).withValues(alpha: 0.85)
-        : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final textColor = isDark ? AppColors.textPrimary : AppColors.textOnLight;
-    const iconColor = AppColors.primaryCyan;
+        ? colorScheme.surface.withValues(alpha: 0.85)
+        : colorScheme.surface;
+    final borderColor = colorScheme.outlineVariant;
+    final textColor = colorScheme.onSurface;
+    final iconColor = colorScheme.primary;
 
     return Theme(
-      data: Theme.of(context).copyWith(
+      data: theme.copyWith(
         popupMenuTheme: PopupMenuThemeData(
-          color: isDark ? const Color(0xFF161B26) : Colors.white,
+          color: colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              color: colorScheme.outlineVariant,
               width: 1.2,
             ),
           ),
           elevation: 12,
-          shadowColor: Colors.black.withValues(alpha: 0.4),
+          shadowColor: Colors.black.withValues(alpha: isDark ? 0.4 : 0.15),
         ),
       ),
       child: PopupMenuButton<LanguageItem>(
@@ -82,14 +81,12 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (isDark
-                          ? AppColors.primaryCyan.withValues(alpha: 0.18)
-                          : AppColors.primaryCyan.withValues(alpha: 0.12))
+                      ? colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.12)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                   border: isSelected
                       ? Border.all(
-                          color: AppColors.primaryCyan.withValues(alpha: 0.5),
+                          color: colorScheme.primary.withValues(alpha: 0.5),
                           width: 1,
                         )
                       : null,
@@ -108,15 +105,15 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           color: isSelected
-                              ? AppColors.primaryCyan
-                              : (isDark ? AppColors.textPrimary : AppColors.textOnLight),
+                              ? colorScheme.primary
+                              : colorScheme.onSurface,
                         ),
                       ),
                     ),
                     if (isSelected)
-                      const Icon(
+                      Icon(
                         Icons.check_rounded,
-                        color: AppColors.primaryCyan,
+                        color: colorScheme.primary,
                         size: 18,
                       ),
                   ],
@@ -131,19 +128,17 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
               const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             color: _isOpen
-                ? (isDark
-                    ? AppColors.primaryCyan.withValues(alpha: 0.15)
-                    : AppColors.primaryCyan.withValues(alpha: 0.1))
+                ? colorScheme.primary.withValues(alpha: isDark ? 0.15 : 0.1)
                 : bgColor,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _isOpen ? AppColors.primaryCyan : borderColor,
+              color: _isOpen ? colorScheme.primary : borderColor,
               width: _isOpen ? 1.4 : 1.0,
             ),
             boxShadow: _isOpen
                 ? [
                     BoxShadow(
-                      color: AppColors.primaryCyan.withValues(alpha: 0.25),
+                      color: colorScheme.primary.withValues(alpha: 0.25),
                       blurRadius: 8,
                       spreadRadius: 1,
                     ),
@@ -162,7 +157,7 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                   Icon(
                     Icons.language_rounded,
                     size: 16,
-                    color: _isOpen ? AppColors.primaryCyan : iconColor,
+                    color: _isOpen ? colorScheme.primary : iconColor,
                   ),
                   const SizedBox(width: 7),
                   Text(
@@ -170,7 +165,7 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: _isOpen ? AppColors.primaryCyan : textColor,
+                      color: _isOpen ? colorScheme.primary : textColor,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -185,10 +180,8 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                     Icons.keyboard_arrow_down_rounded,
                     size: 18,
                     color: _isOpen
-                        ? AppColors.primaryCyan
-                        : (isDark
-                            ? AppColors.textSecondary
-                            : AppColors.textOnLightSecondary),
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

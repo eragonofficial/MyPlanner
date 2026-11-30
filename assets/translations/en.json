@@ -284,5 +284,22 @@
   "profile_delete_confirm_msg": "Warning! Your profile, full name, user ID, linked Telegram account, and all daily, weekly, monthly, and yearly tasks will be permanently erased and cannot be recovered.",
   "profile_delete_confirm_action": "Yes, Delete Permanently",
   "profile_deleting_account": "Deleting account...",
-  "profile_deleted_success": "Your account and all data have been permanently deleted."
+  "profile_deleted_success": "Your account and all data have been permanently deleted.",
+  "theme_label": "Theme",
+  "theme_system": "Auto / System",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "deleted_plans": "Deleted Plans",
+  "restore_plan": "Restore",
+  "delete_permanently": "Delete Permanently",
+  "empty_trash": "Clear Trash",
+  "trash_subtitle": "Restore deleted plans back to their original period or remove them permanently.",
+  "trash_empty_title": "Trash is empty",
+  "trash_empty_desc": "Deleted plans appear here so you can restore them anytime.",
+  "delete_permanently_confirm_title": "Delete plan permanently?",
+  "delete_permanently_confirm_msg": "This plan will be permanently erased and cannot be recovered.",
+  "empty_trash_confirm_title": "Clear all deleted plans?",
+  "empty_trash_confirm_msg": "All plans in Trash will be permanently erased and cannot be recovered.",
+  "plan_restored_success": "Plan restored to its original section!",
+  "moved_to_trash_success": "Plan moved to Deleted Plans"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/constants/supabase_constants.dart';
 import '../../../core/services/local_storage_service.dart';
 import '../../../core/services/supabase_service.dart';
 import '../models/note_model.dart';
@@ -61,10 +62,37 @@ class PlannerRepository {
         }
       }
 
+      // Capture locally soft-deleted flags in case remote schema lacks is_deleted yet
+      final localCached = _localStorage.getNotes(userId: userId);
+      final locallyDeletedById = <String, Map<String, dynamic>>{};
+      for (final item in localCached) {
+        final isDel = item[SupabaseConstants.colIsDeleted] == true ||
+            item[SupabaseConstants.colIsDeleted] == 1;
+        final id = item[SupabaseConstants.colId]?.toString();
+        if (isDel && id != null && id.isNotEmpty) {
+          locallyDeletedById[id] = item;
+        }
+      }
+
       // Step 2: Fetch from Supabase as Single Source of Truth
       final remoteMaps = await SupabaseService.fetchNotes();
       if (remoteMaps != null) {
-        final remoteNotes = remoteMaps.map((m) => NoteModel.fromMap(m)).toList();
+        final remoteNotes = remoteMaps.map((m) {
+          if (!m.containsKey(SupabaseConstants.colIsDeleted)) {
+            final id = m[SupabaseConstants.colId]?.toString();
+            final localDeleted = id != null ? locallyDeletedById[id] : null;
+            if (localDeleted != null) {
+              final merged = Map<String, dynamic>.from(m);
+              merged[SupabaseConstants.colIsDeleted] = true;
+              if (localDeleted.containsKey(SupabaseConstants.colDeletedAt)) {
+                merged[SupabaseConstants.colDeletedAt] =
+                    localDeleted[SupabaseConstants.colDeletedAt];
+              }
+              return NoteModel.fromMap(merged);
+            }
+          }
+          return NoteModel.fromMap(m);
+        }).toList();
 
         // Update user-scoped offline cache
         await _localStorage.saveNotes(
@@ -143,8 +171,18 @@ class PlannerRepository {
     return await updateNote(updated, currentNotes);
   }
 
-  /// Delete: Requires authenticated user; deletes from user cache and Supabase
-  Future<bool> deleteNote(String noteId, List<NoteModel> currentNotes) async {
+  /// Soft Delete: Marks note as deleted locally and syncs to Supabase Trash
+  Future<bool> softDeleteNote(NoteModel deletedNote, List<NoteModel> currentNotes) async {
+    return await updateNote(deletedNote, currentNotes);
+  }
+
+  /// Restore: Clears deleted flag locally and restores note to its original period
+  Future<bool> restoreNote(NoteModel restoredNote, List<NoteModel> currentNotes) async {
+    return await updateNote(restoredNote, currentNotes);
+  }
+
+  /// Permanent Delete: Requires authenticated user; deletes from user cache and Supabase
+  Future<bool> deleteNotePermanently(String noteId, List<NoteModel> currentNotes) async {
     final userId = SupabaseService.currentUserId;
     if (userId == null) return false;
 
@@ -161,6 +199,34 @@ class PlannerRepository {
       }
     }
     return true;
+  }
+
+  /// Empty Trash: Permanently deletes all soft-deleted notes locally and in Supabase
+  Future<bool> emptyTrash(List<String> noteIds, List<NoteModel> currentNotes) async {
+    final userId = SupabaseService.currentUserId;
+    if (userId == null || noteIds.isEmpty) return false;
+
+    final idSet = noteIds.toSet();
+    final updatedList = currentNotes.where((n) => !idSet.contains(n.id)).toList();
+    await _localStorage.saveNotes(updatedList.map((n) => n.toMap()).toList(), userId: userId);
+
+    if (SupabaseService.isReady && SupabaseService.isAuthenticated) {
+      final success = await SupabaseService.deleteNotes(noteIds);
+      if (!success) {
+        for (final id in noteIds) {
+          await _localStorage.addPendingMutation({
+            'action': 'delete',
+            'id': id,
+          }, userId: userId);
+        }
+      }
+    }
+    return true;
+  }
+
+  /// Delete: Delegates to permanent deletion so legacy callers continue to work
+  Future<bool> deleteNote(String noteId, List<NoteModel> currentNotes) async {
+    return await deleteNotePermanently(noteId, currentNotes);
   }
 
   /// Safe sign-out: Clears only local user cache on this device without touching Supabase

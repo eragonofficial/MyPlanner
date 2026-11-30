@@ -22,6 +22,8 @@ class SupabaseConstants {
   static const String colPriority = 'priority';
   static const String colIsCompleted = 'is_completed';
   static const String colReminderTime = 'reminder_time';
+  static const String colIsDeleted = 'is_deleted';
+  static const String colDeletedAt = 'deleted_at';
   static const String colCreatedAt = 'created_at';
   static const String colUpdatedAt = 'updated_at';
 }

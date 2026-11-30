@@ -9,6 +9,7 @@ import '../../features/planner/controllers/planner_controller.dart';
 import '../../features/planner/widgets/daily_reminder_settings_sheet.dart';
 import '../../../core/services/local_storage_service.dart';
 import 'language_dropdown_button.dart';
+import 'theme_switcher.dart';
 import 'bouncy_button.dart';
 import 'pulsing_badge.dart';
 import 'app_brand_logo.dart';
@@ -28,6 +29,9 @@ class AppDrawer extends StatelessWidget {
   final Function(PeriodType?) onSelectPeriod;
   final int totalTasks;
   final int Function(PeriodType) getPeriodCount;
+  final bool isTrashSelected;
+  final VoidCallback? onSelectTrash;
+  final int deletedTasksCount;
   final bool isPomodoroRunning;
   final bool isCloudOnline;
   final SyncStatus? syncStatus;
@@ -46,6 +50,9 @@ class AppDrawer extends StatelessWidget {
     required this.onSelectPeriod,
     required this.totalTasks,
     required this.getPeriodCount,
+    this.isTrashSelected = false,
+    this.onSelectTrash,
+    this.deletedTasksCount = 0,
     required this.isPomodoroRunning,
     required this.isCloudOnline,
     this.syncStatus,
@@ -76,15 +83,22 @@ class AppDrawer extends StatelessWidget {
   }
 
   void _confirmSignOut(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: colorScheme.surface,
         title: Text(
           LocaleKeys.signOut.tr(),
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
         ),
-        content: Text(LocaleKeys.signOutConfirm.tr()),
+        content: Text(
+          LocaleKeys.signOutConfirm.tr(),
+          style: TextStyle(color: colorScheme.onSurfaceVariant),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -113,6 +127,9 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLoggedIn = SupabaseService.isAuthenticated;
     final displayName = SupabaseService.currentUserDisplayName;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     final drawerContent = SafeArea(
       child: Column(
@@ -120,9 +137,9 @@ class AppDrawer extends StatelessWidget {
           // Header with Account / Sync info
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
+                bottom: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
               ),
             ),
             child: Column(
@@ -169,10 +186,10 @@ class AppDrawer extends StatelessWidget {
                                       : LocaleKeys.guestUser.tr(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -185,20 +202,20 @@ class AppDrawer extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isLoggedIn
-                                        ? AppColors.primaryCyan
-                                        : AppColors.textMuted,
+                                        ? colorScheme.primary
+                                        : colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           if (isLoggedIn)
-                            const Padding(
-                              padding: EdgeInsets.only(left: 6),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 6),
                               child: Icon(
                                 Icons.edit_outlined,
                                 size: 17,
-                                color: AppColors.primaryCyan,
+                                color: colorScheme.primary,
                               ),
                             ),
                         ],
@@ -242,8 +259,8 @@ class AppDrawer extends StatelessWidget {
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryCyan,
-                              foregroundColor: Colors.black,
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
@@ -265,8 +282,8 @@ class AppDrawer extends StatelessWidget {
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryCyan,
-                          foregroundColor: Colors.black,
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -344,9 +361,9 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
 
-                  const Divider(color: AppColors.glassBorder, height: 24),
+                  Divider(color: colorScheme.outlineVariant, height: 24),
 
-                  // Language Selector Section
+                  // Theme Mode Selector Section (System / Light / Dark)
                   _staggerItem(
                     5,
                     Column(
@@ -356,19 +373,57 @@ class AppDrawer extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
+                                Icons.palette_outlined,
+                                size: 16,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                LocaleKeys.themeLabel.tr(),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.5,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          child: ThemeSwitcher(),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  // Language Selector Section
+                  _staggerItem(
+                    6,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                          child: Row(
+                            children: [
+                              Icon(
                                 Icons.translate_rounded,
                                 size: 16,
-                                color: AppColors.textSecondary,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 LocaleKeys.navLanguage.tr(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.5,
-                                  color: AppColors.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -388,9 +443,9 @@ class AppDrawer extends StatelessWidget {
             // Footer
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: AppColors.glassBorder, width: 0.8),
+                  top: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
                 ),
               ),
               child: Row(
@@ -400,7 +455,10 @@ class AppDrawer extends StatelessWidget {
                     child: Text(
                       LocaleKeys.navAppVersion.tr(),
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -427,7 +485,10 @@ class AppDrawer extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         isCloudOnline ? LocaleKeys.navSyncOnline.tr() : LocaleKeys.syncStatusOffline.tr(),
-                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -441,10 +502,10 @@ class AppDrawer extends StatelessWidget {
     if (isPermanentSidebar) {
       return Container(
         width: 280,
-        decoration: const BoxDecoration(
-          color: AppColors.darkBgSecondary,
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
           border: Border(
-            right: BorderSide(color: AppColors.glassBorder, width: 0.8),
+            right: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
           ),
         ),
         child: drawerContent,
@@ -452,7 +513,7 @@ class AppDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      backgroundColor: AppColors.darkBgSecondary,
+      backgroundColor: isDark ? colorScheme.surface : AppColors.lightBgCard,
       child: drawerContent,
     );
   }
@@ -480,6 +541,7 @@ class AppDrawer extends StatelessWidget {
     final isEnabled = storage?.isDailyReminderEnabled() ?? false;
     final reminderTime = storage?.getDailyReminderTime() ?? '09:00';
     final interval = storage?.getReminderIntervalHours() ?? 2;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
@@ -503,28 +565,28 @@ class AppDrawer extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(
             Icons.notifications_active_outlined,
-            color: isEnabled ? AppColors.primaryCyan : AppColors.textSecondary,
+            color: isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
             size: 22,
           ),
           title: Text(
             LocaleKeys.dailyReminderTitle.tr(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
+              color: colorScheme.onSurface,
             ),
           ),
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: isEnabled
-                  ? AppColors.primaryCyan.withValues(alpha: 0.15)
-                  : AppColors.glassSurface,
+                  ? colorScheme.primary.withValues(alpha: 0.14)
+                  : colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isEnabled
-                    ? AppColors.primaryCyan.withValues(alpha: 0.4)
-                    : AppColors.glassBorder,
+                    ? colorScheme.primary.withValues(alpha: 0.4)
+                    : colorScheme.outlineVariant,
                 width: 0.8,
               ),
             ),
@@ -535,7 +597,7 @@ class AppDrawer extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: isEnabled ? AppColors.primaryCyan : AppColors.textMuted,
+                color: isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -547,17 +609,18 @@ class AppDrawer extends StatelessWidget {
   /// Expandable Tree Node with Visual Branch Lines
   Widget _buildPlannerTreeNode(BuildContext context) {
     final isPlannerSelected = currentModule == MainModule.planner;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       decoration: BoxDecoration(
         color: isPlannerSelected
-            ? AppColors.glassSurfaceLight.withValues(alpha: 0.4)
+            ? colorScheme.primary.withValues(alpha: 0.08)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isPlannerSelected
-              ? AppColors.primaryCyan.withValues(alpha: 0.25)
+              ? colorScheme.primary.withValues(alpha: 0.25)
               : Colors.transparent,
           width: 1,
         ),
@@ -573,7 +636,7 @@ class AppDrawer extends StatelessWidget {
           maintainState: true,
           leading: Icon(
             Icons.folder_special_rounded,
-            color: isPlannerSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+            color: isPlannerSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
             size: 22,
           ),
           title: Text(
@@ -581,7 +644,7 @@ class AppDrawer extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: isPlannerSelected ? FontWeight.bold : FontWeight.w600,
-              color: isPlannerSelected ? AppColors.primaryCyan : AppColors.textPrimary,
+              color: isPlannerSelected ? colorScheme.primary : colorScheme.onSurface,
             ),
           ),
           trailing: Row(
@@ -591,20 +654,20 @@ class AppDrawer extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryCyan.withValues(alpha: 0.2),
+                    color: colorScheme.primary.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '$totalTasks',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryCyan,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
               const SizedBox(width: 4),
-              const Icon(Icons.expand_more_rounded, color: AppColors.textSecondary, size: 20),
+              Icon(Icons.expand_more_rounded, color: colorScheme.onSurfaceVariant, size: 20),
             ],
           ),
           children: [
@@ -613,7 +676,7 @@ class AppDrawer extends StatelessWidget {
               context: context,
               title: LocaleKeys.allPlans.tr(),
               icon: Icons.dashboard_outlined,
-              isSelected: isPlannerSelected && activePeriod == null,
+              isSelected: isPlannerSelected && !isTrashSelected && activePeriod == null,
               count: totalTasks,
               isLast: false,
               onTap: () {
@@ -625,8 +688,8 @@ class AppDrawer extends StatelessWidget {
 
             // 4 Time-Horizon Sub-Items with Tree Branch Line
             ...PeriodType.values.map((period) {
-              final isLast = period == PeriodType.values.last;
-              final isSelected = isPlannerSelected && activePeriod == period;
+              final isSelected =
+                  isPlannerSelected && !isTrashSelected && activePeriod == period;
               final count = getPeriodCount(period);
 
               return _buildTreeBranchItem(
@@ -635,7 +698,7 @@ class AppDrawer extends StatelessWidget {
                 icon: _getPeriodIcon(period),
                 isSelected: isSelected,
                 count: count,
-                isLast: isLast,
+                isLast: false,
                 onTap: () {
                   onSelectModule(MainModule.planner);
                   onSelectPeriod(period);
@@ -643,6 +706,22 @@ class AppDrawer extends StatelessWidget {
                 },
               );
             }),
+
+            // Deleted Plans (Trash) Sub-Item
+            _buildTreeBranchItem(
+              context: context,
+              title: LocaleKeys.deletedPlans.tr(),
+              icon: Icons.delete_outline_rounded,
+              isSelected: isPlannerSelected && isTrashSelected,
+              count: deletedTasksCount,
+              isLast: true,
+              accentColor: AppColors.accentRed,
+              onTap: () {
+                onSelectModule(MainModule.planner);
+                onSelectTrash?.call();
+                _closeDrawerIfTemporary(context);
+              },
+            ),
             const SizedBox(height: 6),
           ],
         ),
@@ -671,8 +750,12 @@ class AppDrawer extends StatelessWidget {
     required bool isSelected,
     required int count,
     required bool isLast,
+    Color? accentColor,
     required VoidCallback onTap,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final activeColor = accentColor ?? colorScheme.primary;
+
     return Container(
       margin: const EdgeInsets.only(left: 18, right: 8, bottom: 2),
       child: IntrinsicHeight(
@@ -684,7 +767,7 @@ class AppDrawer extends StatelessWidget {
               child: CustomPaint(
                 painter: _TreeBranchPainter(
                   isLast: isLast,
-                  lineColor: AppColors.glassBorder.withValues(alpha: 0.8),
+                  lineColor: colorScheme.outlineVariant,
                 ),
               ),
             ),
@@ -698,16 +781,16 @@ class AppDrawer extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primaryCyan.withValues(alpha: 0.15)
+                        ? activeColor.withValues(alpha: 0.14)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: isSelected
-                        ? Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.5), width: 1)
+                        ? Border.all(color: activeColor.withValues(alpha: 0.5), width: 1)
                         : null,
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: AppColors.primaryCyan.withValues(alpha: 0.18),
+                              color: activeColor.withValues(alpha: 0.16),
                               blurRadius: 8,
                             ),
                           ]
@@ -721,20 +804,14 @@ class AppDrawer extends StatelessWidget {
                         height: 14,
                         margin: EdgeInsets.only(right: isSelected ? 6 : 0),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryCyan,
+                          color: activeColor,
                           borderRadius: BorderRadius.circular(2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryCyan.withValues(alpha: 0.8),
-                              blurRadius: 3,
-                            ),
-                          ],
                         ),
                       ),
                       Icon(
                         icon,
                         size: 16,
-                        color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                        color: isSelected ? activeColor : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -743,7 +820,7 @@ class AppDrawer extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? AppColors.primaryCyan : AppColors.textPrimary,
+                            color: isSelected ? activeColor : colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -752,8 +829,10 @@ class AppDrawer extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primaryCyan.withValues(alpha: 0.25)
-                                : AppColors.glassSurface,
+                                ? activeColor.withValues(alpha: 0.2)
+                                : (accentColor != null
+                                    ? accentColor.withValues(alpha: 0.14)
+                                    : colorScheme.surfaceContainer),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -761,7 +840,9 @@ class AppDrawer extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: isSelected ? AppColors.primaryCyan : AppColors.textMuted,
+                              color: isSelected
+                                  ? activeColor
+                                  : (accentColor ?? colorScheme.onSurfaceVariant),
                             ),
                           ),
                         ),
@@ -785,6 +866,8 @@ class AppDrawer extends StatelessWidget {
     Color? badgeColor,
     required VoidCallback onTap,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       child: BouncyButton(
@@ -794,16 +877,16 @@ class AppDrawer extends StatelessWidget {
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primaryCyan.withValues(alpha: 0.12)
+                ? colorScheme.primary.withValues(alpha: 0.12)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: isSelected
-                ? Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.5), width: 1)
+                ? Border.all(color: colorScheme.primary.withValues(alpha: 0.5), width: 1)
                 : null,
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: AppColors.primaryCyan.withValues(alpha: 0.18),
+                      color: colorScheme.primary.withValues(alpha: 0.16),
                       blurRadius: 10,
                     ),
                   ]
@@ -820,19 +903,13 @@ class AppDrawer extends StatelessWidget {
                   height: 20,
                   margin: EdgeInsets.only(right: isSelected ? 8 : 0),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryCyan,
+                    color: colorScheme.primary,
                     borderRadius: BorderRadius.circular(2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryCyan.withValues(alpha: 0.8),
-                        blurRadius: 4,
-                      ),
-                    ],
                   ),
                 ),
                 Icon(
                   icon,
-                  color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                  color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                   size: 22,
                 ),
               ],
@@ -844,7 +921,7 @@ class AppDrawer extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppColors.primaryCyan : AppColors.textPrimary,
+                color: isSelected ? colorScheme.primary : colorScheme.onSurface,
               ),
             ),
             trailing: badge != null

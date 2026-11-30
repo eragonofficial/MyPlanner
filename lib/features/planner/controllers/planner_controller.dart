@@ -23,6 +23,7 @@ class PlannerController extends ChangeNotifier {
 
   PeriodType? _activePeriod = PeriodType.daily;
   PlanFilterTab _currentFilterTab = PlanFilterTab.active;
+  bool _isTrashView = false;
   List<NoteModel> _notes = [];
   bool _isLoading = false;
 
@@ -183,12 +184,25 @@ class PlannerController extends ChangeNotifier {
 
   PeriodType? get activePeriod => _activePeriod;
   bool get isAllPlansSelected => _activePeriod == null;
-  List<NoteModel> get allNotes => _notes;
+  bool get isTrashView => _isTrashView;
+  List<NoteModel> get allNotes => _notes.where((n) => !n.isDeleted).toList();
+  List<NoteModel> get deletedNotes {
+    final list = _notes.where((n) => n.isDeleted).toList();
+    list.sort((a, b) {
+      final aTime = a.deletedAt ?? a.updatedAt;
+      final bTime = b.deletedAt ?? b.updatedAt;
+      return bTime.compareTo(aTime);
+    });
+    return list;
+  }
+
+  int get deletedNotesCount => _notes.where((n) => n.isDeleted).length;
   bool get isLoading => _isLoading;
 
   // Filter notes strictly aligned to the active Gregorian period (or all plans if null)
   List<NoteModel> get filteredNotes {
     final list = _notes.where((note) {
+      if (note.isDeleted) return false;
       if (_activePeriod == null) return true;
       if (note.periodType != _activePeriod) return false;
 
@@ -228,7 +242,7 @@ class PlannerController extends ChangeNotifier {
   // Overdue Uncompleted plans for the active period (rolled over at midnight)
   List<NoteModel> get uncompletedNotesForActivePeriod {
     final list = _notes.where((note) {
-      if (note.isCompleted) return false;
+      if (note.isDeleted || note.isCompleted) return false;
       if (!note.isOverdue()) return false;
       if (_activePeriod == null) return true;
       return note.periodType == _activePeriod;
@@ -243,11 +257,13 @@ class PlannerController extends ChangeNotifier {
     return list;
   }
 
-  // Display notes reflecting current filter tab (Active vs Uncompleted)
-  List<NoteModel> get displayNotes =>
-      _currentFilterTab == PlanFilterTab.uncompleted
-          ? uncompletedNotesForActivePeriod
-          : filteredNotes;
+  // Display notes reflecting current view (Trash vs Active / Uncompleted)
+  List<NoteModel> get displayNotes {
+    if (_isTrashView) return deletedNotes;
+    return _currentFilterTab == PlanFilterTab.uncompleted
+        ? uncompletedNotesForActivePeriod
+        : filteredNotes;
+  }
 
   int get totalForActivePeriod => filteredNotes.length;
 
@@ -258,11 +274,11 @@ class PlannerController extends ChangeNotifier {
       uncompletedNotesForActivePeriod.length;
 
   int get totalUncompletedCount =>
-      _notes.where((n) => !n.isCompleted && n.isOverdue()).length;
+      _notes.where((n) => !n.isDeleted && !n.isCompleted && n.isOverdue()).length;
 
   int getCountForPeriod(PeriodType type) {
     return _notes.where((n) {
-      if (n.periodType != type) return false;
+      if (n.isDeleted || n.periodType != type) return false;
       final target = n.targetDate;
       switch (type) {
         case PeriodType.daily:
@@ -281,13 +297,20 @@ class PlannerController extends ChangeNotifier {
 
   int getUncompletedCountForPeriod(PeriodType type) {
     return _notes
-        .where((n) => !n.isCompleted && n.periodType == type && n.isOverdue())
+        .where((n) => !n.isDeleted && !n.isCompleted && n.periodType == type && n.isOverdue())
         .length;
   }
 
   void setPeriodType(PeriodType? period) {
-    if (_activePeriod == period) return;
+    if (!_isTrashView && _activePeriod == period) return;
+    _isTrashView = false;
     _activePeriod = period;
+    notifyListeners();
+  }
+
+  void openTrashView() {
+    if (_isTrashView) return;
+    _isTrashView = true;
     notifyListeners();
   }
 
@@ -347,6 +370,10 @@ class PlannerController extends ChangeNotifier {
   void _rescheduleActiveReminders() {
     // 1. Specific single-task reminders
     for (final n in _notes) {
+      if (n.isDeleted) {
+        _notificationService.cancelTaskReminder(n.id);
+        continue;
+      }
       if (!n.isCompleted && n.reminderTime != null && n.reminderTime!.isAfter(DateTime.now())) {
         _notificationService.scheduleTaskReminder(
           taskId: n.id,
@@ -375,6 +402,7 @@ class PlannerController extends ChangeNotifier {
     // Active uncompleted plans due today or pending
     final pendingPlans = _notes
         .where((n) =>
+            !n.isDeleted &&
             !n.isCompleted &&
             (n.periodType == PeriodType.daily &&
                 !n.targetDate.isBefore(todayMidnight) &&
@@ -386,7 +414,7 @@ class PlannerController extends ChangeNotifier {
     // Fallback to any active uncompleted plans if no daily plans due today
     final titlesToRemind = pendingPlans.isNotEmpty
         ? pendingPlans
-        : _notes.where((n) => !n.isCompleted).map((n) => n.title.trim()).toList();
+        : _notes.where((n) => !n.isDeleted && !n.isCompleted).map((n) => n.title.trim()).toList();
 
     _notificationService.scheduleHourlyPlanReminders(
       intervalHours: intervalHours,
@@ -516,6 +544,65 @@ class PlannerController extends ChangeNotifier {
 
   Future<void> deleteNote(String noteId) async {
     if (!SupabaseService.isAuthenticated) return;
+    final index = _notes.indexWhere((n) => n.id == noteId);
+    if (index == -1) return;
+
+    final softDeleted = _notes[index].copyWith(
+      isDeleted: true,
+      deletedAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    _notes[index] = softDeleted;
+    _syncStatus = SupabaseService.isAuthenticated ? SyncStatus.syncing : SyncStatus.offline;
+    notifyListeners();
+
+    _notificationService.cancelTaskReminder(noteId);
+    updateHourlyPlanReminders();
+
+    await _repository.softDeleteNote(softDeleted, _notes);
+    if (SupabaseService.isAuthenticated) {
+      _syncStatus = SyncStatus.synced;
+      _lastSyncTime = DateTime.now();
+      notifyListeners();
+    }
+  }
+
+  Future<void> restoreNote(String noteId) async {
+    if (!SupabaseService.isAuthenticated) return;
+    final index = _notes.indexWhere((n) => n.id == noteId);
+    if (index == -1) return;
+
+    final restored = _notes[index].copyWith(
+      isDeleted: false,
+      clearDeletedAt: true,
+      updatedAt: DateTime.now(),
+    );
+    _notes[index] = restored;
+    _syncStatus = SupabaseService.isAuthenticated ? SyncStatus.syncing : SyncStatus.offline;
+    notifyListeners();
+
+    if (!restored.isCompleted &&
+        restored.reminderTime != null &&
+        restored.reminderTime!.isAfter(DateTime.now())) {
+      _notificationService.scheduleTaskReminder(
+        taskId: restored.id,
+        title: restored.title,
+        description: restored.description,
+        reminderTime: restored.reminderTime!,
+      );
+    }
+    updateHourlyPlanReminders();
+
+    await _repository.restoreNote(restored, _notes);
+    if (SupabaseService.isAuthenticated) {
+      _syncStatus = SyncStatus.synced;
+      _lastSyncTime = DateTime.now();
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteNotePermanently(String noteId) async {
+    if (!SupabaseService.isAuthenticated) return;
     _notes.removeWhere((n) => n.id == noteId);
     _syncStatus = SupabaseService.isAuthenticated ? SyncStatus.syncing : SyncStatus.offline;
     notifyListeners();
@@ -523,7 +610,29 @@ class PlannerController extends ChangeNotifier {
     _notificationService.cancelTaskReminder(noteId);
     updateHourlyPlanReminders();
 
-    await _repository.deleteNote(noteId, _notes);
+    await _repository.deleteNotePermanently(noteId, _notes);
+    if (SupabaseService.isAuthenticated) {
+      _syncStatus = SyncStatus.synced;
+      _lastSyncTime = DateTime.now();
+      notifyListeners();
+    }
+  }
+
+  Future<void> emptyTrash() async {
+    if (!SupabaseService.isAuthenticated) return;
+    final trashedIds = _notes.where((n) => n.isDeleted).map((n) => n.id).toList();
+    if (trashedIds.isEmpty) return;
+
+    _notes.removeWhere((n) => n.isDeleted);
+    _syncStatus = SupabaseService.isAuthenticated ? SyncStatus.syncing : SyncStatus.offline;
+    notifyListeners();
+
+    for (final id in trashedIds) {
+      _notificationService.cancelTaskReminder(id);
+    }
+    updateHourlyPlanReminders();
+
+    await _repository.emptyTrash(trashedIds, _notes);
     if (SupabaseService.isAuthenticated) {
       _syncStatus = SyncStatus.synced;
       _lastSyncTime = DateTime.now();

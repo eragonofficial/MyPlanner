@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/local_storage_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -60,25 +59,13 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
   }
 
   Future<void> _pickTime() async {
+    final theme = Theme.of(context);
     final picked = await showTimePicker(
       context: context,
       initialTime: _reminderTime,
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: AppColors.darkBgSecondary,
-              hourMinuteTextColor: AppColors.primaryCyan,
-              dialHandColor: AppColors.primaryCyan,
-              dialBackgroundColor: AppColors.glassSurface,
-              entryModeIconColor: AppColors.primaryCyan,
-              dayPeriodTextColor: AppColors.textPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: AppColors.glassBorder),
-              ),
-            ),
-          ),
+          data: theme,
           child: child!,
         );
       },
@@ -160,14 +147,15 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
     );
 
     if (mounted) {
+      final colorScheme = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: AppColors.darkBgSecondary,
+          backgroundColor: colorScheme.surface,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           content: Text(
             LocaleKeys.reminderEnabledFor.tr(args: [timeStr]),
-            style: const TextStyle(color: AppColors.primaryCyan, fontWeight: FontWeight.bold),
+            style: TextStyle(color: colorScheme.primary, fontWeight: FontWeight.bold),
           ),
         ),
       );
@@ -176,6 +164,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -184,9 +174,9 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.8),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -200,7 +190,7 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.textMuted.withValues(alpha: 0.4),
+                  color: colorScheme.outline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -212,10 +202,10 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryCyan.withValues(alpha: 0.15),
+                    color: colorScheme.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.notifications_active_rounded, color: AppColors.primaryCyan, size: 22),
+                  child: Icon(Icons.notifications_active_rounded, color: colorScheme.primary, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -224,11 +214,11 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                     children: [
                       Text(
                         LocaleKeys.dailyReminderTitle.tr(),
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                       ),
                       Text(
                         LocaleKeys.dailyReminderSubtitle.tr(),
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -241,9 +231,9 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
             // Toggle Card
             Container(
               decoration: BoxDecoration(
-                color: AppColors.glassSurface,
+                color: colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.glassBorder),
+                border: Border.all(color: colorScheme.outlineVariant),
               ),
               child: SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -254,15 +244,15 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: _isEnabled ? AppColors.primaryCyan : AppColors.textSecondary,
+                    color: _isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
                   ),
                 ),
                 subtitle: Text(
                   LocaleKeys.reminderEnabledFor.tr(args: [_formatTimeOfDay(_reminderTime)]),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
                 ),
                 value: _isEnabled,
-                activeColor: AppColors.primaryCyan,
+                activeThumbColor: colorScheme.primary,
                 onChanged: _toggleEnabled,
               ),
             ),
@@ -273,7 +263,7 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
               // Hourly / 2-Hourly Plan Reminder Frequency Selector
               Text(
                 LocaleKeys.reminderIntervalTitle.tr(),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
               Row(
@@ -286,13 +276,13 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           color: _intervalHours == 1
-                              ? AppColors.primaryCyan.withValues(alpha: 0.15)
-                              : AppColors.glassSurface,
+                              ? colorScheme.primary.withValues(alpha: 0.14)
+                              : colorScheme.surfaceContainer,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _intervalHours == 1
-                                ? AppColors.primaryCyan
-                                : AppColors.glassBorder,
+                                ? colorScheme.primary
+                                : colorScheme.outlineVariant,
                             width: _intervalHours == 1 ? 1.4 : 0.8,
                           ),
                         ),
@@ -302,8 +292,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                               Icons.history_rounded,
                               size: 20,
                               color: _intervalHours == 1
-                                  ? AppColors.primaryCyan
-                                  : AppColors.textMuted,
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -314,8 +304,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                                     ? FontWeight.bold
                                     : FontWeight.w500,
                                 color: _intervalHours == 1
-                                    ? AppColors.primaryCyan
-                                    : AppColors.textSecondary,
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -332,13 +322,13 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           color: _intervalHours == 2
-                              ? AppColors.primaryCyan.withValues(alpha: 0.15)
-                              : AppColors.glassSurface,
+                              ? colorScheme.primary.withValues(alpha: 0.14)
+                              : colorScheme.surfaceContainer,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _intervalHours == 2
-                                ? AppColors.primaryCyan
-                                : AppColors.glassBorder,
+                                ? colorScheme.primary
+                                : colorScheme.outlineVariant,
                             width: _intervalHours == 2 ? 1.4 : 0.8,
                           ),
                         ),
@@ -348,8 +338,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                               Icons.update_rounded,
                               size: 20,
                               color: _intervalHours == 2
-                                  ? AppColors.primaryCyan
-                                  : AppColors.textMuted,
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -360,8 +350,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                                     ? FontWeight.bold
                                     : FontWeight.w500,
                                 color: _intervalHours == 2
-                                    ? AppColors.primaryCyan
-                                    : AppColors.textSecondary,
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -378,24 +368,24 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen.withValues(alpha: 0.08),
+                  color: colorScheme.secondary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.25)),
+                  border: Border.all(color: colorScheme.secondary.withValues(alpha: 0.25)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.wb_sunny_rounded, color: AppColors.primaryGreen, size: 16),
+                        Icon(Icons.wb_sunny_rounded, color: colorScheme.secondary, size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             LocaleKeys.reminderActiveWindow.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryGreen,
+                              color: colorScheme.secondary,
                             ),
                           ),
                         ),
@@ -404,12 +394,12 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.nights_stay_rounded, color: AppColors.textMuted, size: 15),
+                        Icon(Icons.nights_stay_rounded, color: colorScheme.onSurfaceVariant, size: 15),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             LocaleKeys.reminderQuietHours.tr(),
-                            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -427,36 +417,36 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.glassSurface,
+                    color: colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.glassBorder),
+                    border: Border.all(color: colorScheme.outlineVariant),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.access_time_rounded, color: AppColors.primaryCyan, size: 20),
+                          Icon(Icons.access_time_rounded, color: colorScheme.primary, size: 20),
                           const SizedBox(width: 10),
                           Text(
                             LocaleKeys.dailyReminderTime.tr(),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: colorScheme.onSurface),
                           ),
                         ],
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryCyan.withValues(alpha: 0.15),
+                          color: colorScheme.primary.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.4)),
+                          border: Border.all(color: colorScheme.primary.withValues(alpha: 0.4)),
                         ),
                         child: Text(
                           _formatTimeOfDay(_reminderTime),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryCyan,
+                            color: colorScheme.primary,
                           ),
                         ),
                       ),
@@ -470,15 +460,15 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
               // Custom message input
               Text(
                 LocaleKeys.customMessage.tr(),
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _messageController,
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                style: TextStyle(color: colorScheme.onSurface, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: LocaleKeys.customMessageHint.tr(),
-                  prefixIcon: const Icon(Icons.edit_note_rounded, color: AppColors.textSecondary, size: 20),
+                  prefixIcon: Icon(Icons.edit_note_rounded, color: colorScheme.onSurfaceVariant, size: 20),
                 ),
                 onChanged: (_) => _applySchedule(),
               ),
@@ -489,18 +479,18 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryCyan.withValues(alpha: 0.08),
+                  color: colorScheme.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.2)),
+                  border: Border.all(color: colorScheme.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: AppColors.primaryCyan, size: 18),
+                    Icon(Icons.info_outline_rounded, color: colorScheme.primary, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         LocaleKeys.dailyReminderWebNotice.tr(),
-                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -514,8 +504,8 @@ class _DailyReminderSettingsSheetState extends State<DailyReminderSettingsSheet>
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryCyan,
-                foregroundColor: Colors.black,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),

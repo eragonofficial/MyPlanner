@@ -28,6 +28,9 @@ class AuthGuardModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -40,133 +43,135 @@ class AuthGuardModal extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.fromLTRB(24, 16, 24, 32 + viewInsetsBottom),
             decoration: BoxDecoration(
-              color: AppColors.darkBgSecondary.withValues(alpha: 0.95),
+              color: isDark
+                  ? colorScheme.surface.withValues(alpha: 0.95)
+                  : colorScheme.surface,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border.all(color: AppColors.glassBorder, width: 0.8),
+              border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
             ),
             child: SingleChildScrollView(
               child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Drag handle
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 24),
-                decoration: BoxDecoration(
-                  color: AppColors.textMuted.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-
-              // Official Brand Logo
-              const AppBrandLogo(size: 64),
-              const SizedBox(height: 20),
-
-              // Title
-              Text(
-                LocaleKeys.authGuardTitle.tr(),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Description
-              Text(
-                LocaleKeys.authGuardMessage.tr(),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.4,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Primary "Sign Up / Log In" button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    final result = await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => AuthScreen(onAuthSuccess: onAuthSuccess),
-                      ),
-                    );
-                    if (result == true) {
-                      onAuthSuccess?.call();
-                    }
-                  },
-                  icon: const Icon(Icons.login_rounded, size: 20),
-                  label: Text(
-                    LocaleKeys.authGuardAction.tr(),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryCyan,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Drag handle
+                  Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 24),
+                    decoration: BoxDecoration(
+                      color: colorScheme.outline.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
 
-              // Quick Continue with Telegram OTP Button
-              SizedBox(
-                width: double.infinity,
-                child: TelegramSignInButton(
-                  onPressed: () {
-                    TelegramOtpDialog.launchAndShow(
-                      context,
-                      onAuthSuccess: () {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              backgroundColor: AppColors.primaryGreen,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              content: Text(
-                                LocaleKeys.signInSuccess.tr(),
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          );
-                          Navigator.of(context).pop(true);
-                        }
-                        onAuthSuccess?.call();
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
+                  // Official Brand Logo
+                  const AppBrandLogo(size: 64),
+                  const SizedBox(height: 20),
 
-              // Secondary "Continue Exploring" button
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  LocaleKeys.authGuardDismiss.tr(),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w500,
+                  // Title
+                  Text(
+                    LocaleKeys.authGuardTitle.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                ),
-              ),
+                  const SizedBox(height: 10),
+
+                  // Description
+                  Text(
+                    LocaleKeys.authGuardMessage.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.4,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  // Primary "Sign Up / Log In" button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        Navigator.of(context).pop();
+                        final result = await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => AuthScreen(onAuthSuccess: onAuthSuccess),
+                          ),
+                        );
+                        if (result == true) {
+                          onAuthSuccess?.call();
+                        }
+                      },
+                      icon: const Icon(Icons.login_rounded, size: 20),
+                      label: Text(
+                        LocaleKeys.authGuardAction.tr(),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Quick Continue with Telegram OTP Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: TelegramSignInButton(
+                      onPressed: () {
+                        TelegramOtpDialog.launchAndShow(
+                          context,
+                          onAuthSuccess: () {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: AppColors.primaryGreen,
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  content: Text(
+                                    LocaleKeys.signInSuccess.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              );
+                              Navigator.of(context).pop(true);
+                            }
+                            onAuthSuccess?.call();
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Secondary "Continue Exploring" button
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      LocaleKeys.authGuardDismiss.tr(),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

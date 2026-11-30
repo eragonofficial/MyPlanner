@@ -109,12 +109,13 @@ class _AuthScreenState extends State<AuthScreen> {
       _startCountdown();
 
       if (mounted) {
+        final colorScheme = Theme.of(context).colorScheme;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.darkBgSecondary,
+            backgroundColor: colorScheme.surface,
             content: Text(
               LocaleKeys.codeSentTo.tr(args: [email]),
-              style: const TextStyle(color: AppColors.primaryCyan),
+              style: TextStyle(color: colorScheme.primary),
             ),
           ),
         );
@@ -159,12 +160,18 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           LocaleKeys.authTitle.tr(),
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
         ),
       ),
       body: SafeArea(
@@ -191,7 +198,7 @@ class _AuthScreenState extends State<AuthScreen> {
               Text(
                 LocaleKeys.authSubtitle.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
 
@@ -201,7 +208,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   padding: const EdgeInsets.all(12),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: AppColors.accentRed.withValues(alpha: 0.15),
+                    color: AppColors.accentRed.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.accentRed.withValues(alpha: 0.5)),
                   ),
@@ -212,7 +219,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+                          style: TextStyle(color: colorScheme.onSurface, fontSize: 12),
                         ),
                       ),
                     ],
@@ -242,19 +249,19 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 label: Text(
                   LocaleKeys.authGoogleButton.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkBgSecondary,
+                  backgroundColor: colorScheme.surface,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: AppColors.glassBorder),
+                    side: BorderSide(color: colorScheme.outlineVariant),
                   ),
                 ),
               ),
@@ -277,15 +284,15 @@ class _AuthScreenState extends State<AuthScreen> {
               // Divider "or continue with"
               Row(
                 children: [
-                  const Expanded(child: Divider(color: AppColors.glassBorder)),
+                  Expanded(child: Divider(color: colorScheme.outlineVariant)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       LocaleKeys.orDivider.tr(),
-                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
                     ),
                   ),
-                  const Expanded(child: Divider(color: AppColors.glassBorder)),
+                  Expanded(child: Divider(color: colorScheme.outlineVariant)),
                 ],
               ),
 
@@ -305,6 +312,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _buildEmailInputSection() {
+    final colorScheme = Theme.of(context).colorScheme;
     return Form(
       key: _emailFormKey,
       child: Column(
@@ -312,15 +320,15 @@ class _AuthScreenState extends State<AuthScreen> {
         children: [
           Text(
             LocaleKeys.email.tr(),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(color: colorScheme.onSurface),
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.email_outlined, color: AppColors.textSecondary, size: 20),
+              prefixIcon: Icon(Icons.email_outlined, color: colorScheme.onSurfaceVariant, size: 20),
               hintText: LocaleKeys.emailHint.tr(),
             ),
             validator: (val) {
@@ -336,17 +344,20 @@ class _AuthScreenState extends State<AuthScreen> {
           ElevatedButton(
             onPressed: _isLoading ? null : _sendEmailOtp,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryCyan,
-              foregroundColor: Colors.black,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
               padding: const EdgeInsets.symmetric(vertical: 14),
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: _isLoading
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Colors.black)),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
+                    ),
                   )
                 : Text(
                     LocaleKeys.sendCode.tr(),
@@ -360,6 +371,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Widget _buildOtpVerificationSection() {
     final canResend = _countdownSeconds == 0;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -368,9 +380,9 @@ class _AuthScreenState extends State<AuthScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.primaryCyan.withValues(alpha: 0.08),
+            color: colorScheme.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.primaryCyan.withValues(alpha: 0.3)),
+            border: Border.all(color: colorScheme.primary.withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +393,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   Expanded(
                     child: Text(
                       _sentEmail ?? '',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryCyan),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colorScheme.primary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -397,7 +409,11 @@ class _AuthScreenState extends State<AuthScreen> {
                     },
                     child: Text(
                       LocaleKeys.changeEmail.tr(),
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, decoration: TextDecoration.underline),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ],
@@ -405,7 +421,7 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 4),
               Text(
                 LocaleKeys.codeSentTo.tr(args: [_sentEmail ?? '']),
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -414,7 +430,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
         Text(
           LocaleKeys.enterOtp.tr(),
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -422,11 +438,11 @@ class _AuthScreenState extends State<AuthScreen> {
           keyboardType: TextInputType.number,
           maxLength: 6,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8),
+          style: TextStyle(color: colorScheme.onSurface, fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8),
           decoration: InputDecoration(
             counterText: '',
             hintText: '123456',
-            hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.4), letterSpacing: 8),
+            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4), letterSpacing: 8),
           ),
         ),
         const SizedBox(height: 18),
@@ -461,12 +477,12 @@ class _AuthScreenState extends State<AuthScreen> {
                   onPressed: _isLoading ? null : _sendEmailOtp,
                   child: Text(
                     LocaleKeys.resendCode.tr(),
-                    style: const TextStyle(color: AppColors.primaryCyan, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: colorScheme.primary, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 )
               : Text(
                   LocaleKeys.resendCodeIn.tr(args: ['$_countdownSeconds']),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                  style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
         ),
       ],

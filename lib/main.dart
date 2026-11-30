@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import 'core/constants/app_colors.dart';
 import 'core/localization/language_manager.dart';
 import 'core/localization/locale_keys.dart';
 import 'core/services/audio_player_service.dart';
@@ -11,6 +10,7 @@ import 'core/services/local_storage_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/utils/responsive.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/landing/landing_page.dart';
@@ -26,18 +26,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Fix status bar styling for dark theme
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.darkBg,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
-
-  // Initialize Core Services needed for initial frame cleanly
+  // Core services needed for initial frame cleanly
   final localStorage = await LocalStorageService.create();
+  final themeController = await ThemeController.create();
   await SupabaseService.initialize();
   final audioPlayer = AudioPlayerService();
 
@@ -56,6 +47,7 @@ void main() async {
         plannerController: plannerController,
         pomodoroController: pomodoroController,
         localStorage: localStorage,
+        themeController: themeController,
       ),
     ),
   );
@@ -73,29 +65,39 @@ class MyPlannerApp extends StatelessWidget {
   final PlannerController plannerController;
   final PomodoroController pomodoroController;
   final LocalStorageService localStorage;
+  final ThemeController themeController;
 
   const MyPlannerApp({
     super.key,
     required this.plannerController,
     required this.pomodoroController,
     required this.localStorage,
+    required this.themeController,
   });
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: LocaleKeys.appName.tr(),
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
-      localizationsDelegates: context.localizationDelegates,
-      supportedLocales: context.supportedLocales,
-      locale: context.locale,
-      home: MainShell(
-        plannerController: plannerController,
-        pomodoroController: pomodoroController,
-        localStorage: localStorage,
+    return ThemeScope(
+      controller: themeController,
+      child: ValueListenableBuilder<ThemeMode>(
+        valueListenable: themeController,
+        builder: (context, themeMode, _) {
+          return MaterialApp(
+            title: LocaleKeys.appName.tr(),
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeMode,
+            localizationsDelegates: context.localizationDelegates,
+            supportedLocales: context.supportedLocales,
+            locale: context.locale,
+            home: MainShell(
+              plannerController: plannerController,
+              pomodoroController: pomodoroController,
+              localStorage: localStorage,
+            ),
+          );
+        },
       ),
     );
   }
@@ -182,10 +184,22 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: theme.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+    );
+
     // Website Behavior (kIsWeb): Unauthenticated users see the modern Landing Page
     if (kIsWeb && !SupabaseService.isAuthenticated) {
-      return LandingPage(
-        onSignInPressed: () => _openAuthScreen(context),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: LandingPage(
+          onSignInPressed: () => _openAuthScreen(context),
+        ),
       );
     }
 
@@ -205,6 +219,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         totalTasks: widget.plannerController.allNotes.length,
         getPeriodCount: (type) =>
             widget.plannerController.getCountForPeriod(type),
+        isTrashSelected: widget.plannerController.isTrashView,
+        onSelectTrash: () {
+          widget.plannerController.openTrashView();
+        },
+        deletedTasksCount: widget.plannerController.deletedNotesCount,
         isPomodoroRunning: widget.pomodoroController.isRunning,
         isCloudOnline: widget.plannerController.isCloudSyncAvailable,
         syncStatus: widget.plannerController.syncStatus,
@@ -221,42 +240,45 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       );
     }
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([widget.plannerController, widget.pomodoroController]),
-      builder: (context, _) {
-        final contentStack = IndexedStack(
-          index: moduleIndex,
-          children: [
-            PlannerScreen(
-              controller: widget.plannerController,
-              onOpenDrawer: _openDrawer,
-            ),
-            PomodoroScreen(
-              controller: widget.pomodoroController,
-              onOpenDrawer: _openDrawer,
-            ),
-            YearlyDashboardScreen(
-              controller: widget.plannerController,
-              onOpenDrawer: _openDrawer,
-              isEmbedded: true,
-            ),
-          ],
-        );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([widget.plannerController, widget.pomodoroController]),
+        builder: (context, _) {
+          final contentStack = IndexedStack(
+            index: moduleIndex,
+            children: [
+              PlannerScreen(
+                controller: widget.plannerController,
+                onOpenDrawer: _openDrawer,
+              ),
+              PomodoroScreen(
+                controller: widget.pomodoroController,
+                onOpenDrawer: _openDrawer,
+              ),
+              YearlyDashboardScreen(
+                controller: widget.plannerController,
+                onOpenDrawer: _openDrawer,
+                isEmbedded: true,
+              ),
+            ],
+          );
 
-        return Scaffold(
-          key: _scaffoldKey,
-          backgroundColor: AppColors.darkBg,
-          drawer: isDesktop ? null : buildSidebar(isPermanent: false),
-          body: isDesktop
-              ? Row(
-                  children: [
-                    buildSidebar(isPermanent: true),
-                    Expanded(child: contentStack),
-                  ],
-                )
-              : contentStack,
-        );
-      },
+          return Scaffold(
+            key: _scaffoldKey,
+            backgroundColor: theme.scaffoldBackgroundColor,
+            drawer: isDesktop ? null : buildSidebar(isPermanent: false),
+            body: isDesktop
+                ? Row(
+                    children: [
+                      buildSidebar(isPermanent: true),
+                      Expanded(child: contentStack),
+                    ],
+                  )
+                : contentStack,
+          );
+        },
+      ),
     );
   }
 }

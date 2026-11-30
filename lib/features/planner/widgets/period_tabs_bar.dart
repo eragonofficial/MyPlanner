@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../models/note_model.dart';
 
@@ -18,13 +17,15 @@ class PeriodTabsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Row(
         children: PeriodType.values.map((period) {
@@ -40,19 +41,19 @@ class PeriodTabsBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primaryCyan.withValues(alpha: 0.15)
+                      ? colorScheme.primary.withValues(alpha: 0.14)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   border: isSelected
                       ? Border.all(
-                          color: AppColors.primaryCyan.withValues(alpha: 0.5),
+                          color: colorScheme.primary.withValues(alpha: 0.5),
                           width: 1,
                         )
                       : null,
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppColors.primaryCyan.withValues(alpha: 0.18),
+                            color: colorScheme.primary.withValues(alpha: 0.16),
                             blurRadius: 8,
                           ),
                         ]
@@ -69,7 +70,9 @@ class PeriodTabsBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                          color: isSelected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -79,8 +82,8 @@ class PeriodTabsBar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primaryCyan.withValues(alpha: 0.25)
-                              : AppColors.glassSurface,
+                              ? colorScheme.primary.withValues(alpha: 0.22)
+                              : colorScheme.surfaceContainer,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -88,7 +91,9 @@ class PeriodTabsBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? AppColors.primaryCyan : AppColors.textMuted,
+                            color: isSelected
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),

@@ -12,6 +12,7 @@ class CalendarNavigatorBar extends StatelessWidget {
   const CalendarNavigatorBar({super.key, required this.controller});
 
   Future<void> _pickCalendarDate(BuildContext context) async {
+    final theme = Theme.of(context);
     final picked = await showDatePicker(
       context: context,
       initialDate: controller.selectedDate,
@@ -19,14 +20,7 @@ class CalendarNavigatorBar extends StatelessWidget {
       lastDate: DateTime(2035),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.primaryCyan,
-              onPrimary: Colors.black,
-              surface: AppColors.darkBgSecondary,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
+          data: theme,
           child: child!,
         );
       },
@@ -58,6 +52,7 @@ class CalendarNavigatorBar extends StatelessWidget {
     final locale = context.locale.toString();
     final selected = controller.selectedDate;
     final today = controller.today;
+    final colorScheme = Theme.of(context).colorScheme;
 
     // Generate 15 days window centered around selectedDate (e.g. -7 to +7 days)
     final days = List.generate(15, (index) {
@@ -70,9 +65,9 @@ class CalendarNavigatorBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Column(
         children: [
@@ -84,18 +79,18 @@ class CalendarNavigatorBar extends StatelessWidget {
                 onTap: () => _pickCalendarDate(context),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primaryCyan),
+                    Icon(Icons.calendar_today_rounded, size: 16, color: colorScheme.primary),
                     const SizedBox(width: 8),
                     Text(
                       formattedHeaderDate,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_drop_down, color: AppColors.primaryCyan, size: 20),
+                    Icon(Icons.arrow_drop_down, color: colorScheme.primary, size: 20),
                   ],
                 ),
               ),
@@ -105,16 +100,16 @@ class CalendarNavigatorBar extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryCyan.withOpacity(0.15),
+                      color: colorScheme.primary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.primaryCyan.withOpacity(0.4)),
+                      border: Border.all(color: colorScheme.primary.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       LocaleKeys.today.tr(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryCyan,
+                        color: colorScheme.primary,
                       ),
                     ),
                   ),
@@ -145,23 +140,23 @@ class CalendarNavigatorBar extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.primaryCyan
+                          ? colorScheme.primary
                           : (isToday
-                              ? AppColors.primaryCyan.withValues(alpha: 0.15)
-                              : AppColors.glassSurface),
+                              ? colorScheme.primary.withValues(alpha: 0.14)
+                              : colorScheme.surfaceContainer),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.primaryCyan
+                            ? colorScheme.primary
                             : (isToday
-                                ? AppColors.primaryCyan.withValues(alpha: 0.5)
-                                : AppColors.glassBorder.withValues(alpha: 0.5)),
+                                ? colorScheme.primary.withValues(alpha: 0.5)
+                                : colorScheme.outlineVariant),
                         width: isSelected ? 1.5 : 1,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: AppColors.primaryCyan.withValues(alpha: 0.25),
+                                color: colorScheme.primary.withValues(alpha: 0.24),
                                 blurRadius: 8,
                               ),
                             ]
@@ -175,7 +170,9 @@ class CalendarNavigatorBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.black : AppColors.textMuted,
+                            color: isSelected
+                                ? colorScheme.onPrimary
+                                : colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -184,7 +181,9 @@ class CalendarNavigatorBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.black : AppColors.textPrimary,
+                            color: isSelected
+                                ? colorScheme.onPrimary
+                                : colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -205,6 +204,7 @@ class CalendarNavigatorBar extends StatelessWidget {
     final start = controller.selectedWeekStart;
     final end = controller.selectedWeekEnd;
     final now = DateTime.now();
+    final colorScheme = Theme.of(context).colorScheme;
 
     final isCurrentWeek = !now.isBefore(start) && !now.isAfter(end);
     final weekRangeText = '${DateFormat.MMMd(locale).format(start)} – ${DateFormat.yMMMd(locale).format(end)}';
@@ -213,15 +213,15 @@ class CalendarNavigatorBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeWeek(-1),
           ),
           Column(
@@ -230,14 +230,14 @@ class CalendarNavigatorBar extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.date_range_rounded, size: 16, color: AppColors.primaryCyan),
+                  Icon(Icons.date_range_rounded, size: 16, color: colorScheme.primary),
                   const SizedBox(width: 6),
                   Text(
                     weekRangeText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -248,10 +248,10 @@ class CalendarNavigatorBar extends StatelessWidget {
                   onTap: controller.jumpToToday,
                   child: Text(
                     LocaleKeys.thisWeek.tr(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryCyan,
+                      color: colorScheme.primary,
                       decoration: TextDecoration.underline,
                     ),
                   ),
@@ -260,7 +260,7 @@ class CalendarNavigatorBar extends StatelessWidget {
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeWeek(1),
           ),
         ],
@@ -273,6 +273,7 @@ class CalendarNavigatorBar extends StatelessWidget {
     final locale = context.locale.toString();
     final selected = controller.selectedDate;
     final now = DateTime.now();
+    final colorScheme = Theme.of(context).colorScheme;
 
     final isCurrentMonth = selected.year == now.year && selected.month == now.month;
     final monthYearText = DateFormat.yMMMM(locale).format(selected);
@@ -281,9 +282,9 @@ class CalendarNavigatorBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Column(
         children: [
@@ -291,7 +292,7 @@ class CalendarNavigatorBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left_rounded, color: AppColors.primaryCyan),
+                icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
                 onPressed: () => controller.changeMonth(-1),
               ),
               Column(
@@ -299,10 +300,10 @@ class CalendarNavigatorBar extends StatelessWidget {
                 children: [
                   Text(
                     monthYearText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   if (!isCurrentMonth) ...[
@@ -311,10 +312,10 @@ class CalendarNavigatorBar extends StatelessWidget {
                       onTap: controller.jumpToToday,
                       child: Text(
                         LocaleKeys.thisMonth.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryCyan,
+                          color: colorScheme.primary,
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -323,7 +324,7 @@ class CalendarNavigatorBar extends StatelessWidget {
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right_rounded, color: AppColors.primaryCyan),
+                icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
                 onPressed: () => controller.changeMonth(1),
               ),
             ],
@@ -349,10 +350,10 @@ class CalendarNavigatorBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primaryCyan : AppColors.glassSurface,
+                      color: isSelected ? colorScheme.primary : colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? AppColors.primaryCyan : AppColors.glassBorder,
+                        color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
                         width: isSelected ? 1.2 : 0.8,
                       ),
                     ),
@@ -362,7 +363,9 @@ class CalendarNavigatorBar extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? Colors.black : AppColors.textSecondary,
+                        color: isSelected
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -382,20 +385,21 @@ class CalendarNavigatorBar extends StatelessWidget {
     final isCurrentYear = selectedYear == now.year;
     final isLeap = PlannerController.isLeapYear(selectedYear);
     final daysCount = PlannerController.daysInYear(selectedYear);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.darkBgSecondary,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder, width: 0.8),
+        border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeYear(-1),
           ),
           Column(
@@ -410,17 +414,21 @@ class CalendarNavigatorBar extends StatelessWidget {
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
-                      color: isCurrentYear ? AppColors.primaryCyan : AppColors.textPrimary,
+                      color: isCurrentYear ? colorScheme.primary : colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: isLeap ? AppColors.accentAmber.withOpacity(0.2) : AppColors.glassSurface,
+                      color: isLeap
+                          ? AppColors.accentAmber.withValues(alpha: 0.2)
+                          : colorScheme.surfaceContainer,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: isLeap ? AppColors.accentAmber.withOpacity(0.5) : AppColors.glassBorder,
+                        color: isLeap
+                            ? AppColors.accentAmber.withValues(alpha: 0.5)
+                            : colorScheme.outlineVariant,
                       ),
                     ),
                     child: Text(
@@ -428,7 +436,9 @@ class CalendarNavigatorBar extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: isLeap ? AppColors.accentAmber : AppColors.textMuted,
+                        color: isLeap
+                            ? AppColors.accentAmber
+                            : colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -437,12 +447,12 @@ class CalendarNavigatorBar extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 LocaleKeys.daysCount.tr(args: ['$daysCount']),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
               ),
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right_rounded, color: AppColors.primaryCyan),
+            icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeYear(1),
           ),
         ],

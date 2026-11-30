@@ -96,6 +96,10 @@ class _InteractiveCardState extends State<InteractiveCard> {
               ..rotateY(normX * 0.04)
               ..scale(_isPressed ? 0.97 : (_isHovered ? 1.01 : 1.0));
 
+            final theme = Theme.of(context);
+            final colorScheme = theme.colorScheme;
+            final isDark = theme.brightness == Brightness.dark;
+
             return AnimatedContainer(
               duration: const Duration(milliseconds: 160),
               curve: Curves.easeOutCubic,
@@ -104,20 +108,20 @@ class _InteractiveCardState extends State<InteractiveCard> {
               margin: widget.margin,
               padding: widget.padding,
               decoration: BoxDecoration(
-                color: widget.backgroundColor ?? AppColors.darkBgCard,
+                color: widget.backgroundColor ?? colorScheme.surface,
                 borderRadius: radius,
                 border: widget.border ??
                     Border.all(
                       color: _isHovered
                           ? widget.accentColor.withValues(alpha: 0.5)
-                          : AppColors.glassBorder,
-                      width: _isHovered ? 1.2 : 0.8,
+                          : colorScheme.outlineVariant,
+                      width: _isHovered ? 1.2 : 0.9,
                     ),
                 boxShadow: [
                   BoxShadow(
                     color: _isHovered
-                        ? widget.accentColor.withValues(alpha: 0.20)
-                        : Colors.black.withValues(alpha: 0.25),
+                        ? widget.accentColor.withValues(alpha: isDark ? 0.20 : 0.14)
+                        : Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
                     blurRadius: _isHovered ? 18 : 8,
                     offset: Offset(0, _isHovered ? 6 : 3),
                   ),

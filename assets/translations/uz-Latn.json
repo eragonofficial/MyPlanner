@@ -284,5 +284,22 @@
   "profile_delete_confirm_msg": "Diqqat! Profilingiz, ismingiz, ID raqamingiz, ulangan Telegram hisobingiz va barcha kunlik, haftalik, oylik hamda yillik rejalaringiz butunlay o'chiriladi va ularni qayta tiklab bo'lmaydi.",
   "profile_delete_confirm_action": "Ha, butunlay o'chirish",
   "profile_deleting_account": "Hisob o'chirilmoqda...",
-  "profile_deleted_success": "Hisobingiz va barcha ma'lumotlaringiz butunlay o'chirildi."
+  "profile_deleted_success": "Hisobingiz va barcha ma'lumotlaringiz butunlay o'chirildi.",
+  "theme_label": "Mavzu",
+  "theme_system": "Avto / Tizim",
+  "theme_light": "Kunduzgi",
+  "theme_dark": "Tungi",
+  "deleted_plans": "Tashlangan rejalar",
+  "restore_plan": "Qayta tiklash",
+  "delete_permanently": "Butunlay o'chirish",
+  "empty_trash": "Savatni tozalash",
+  "trash_subtitle": "O'chirilgan rejalarni asl bo'limiga qayta tiklashingiz yoki butunlay o'chirishingiz mumkin.",
+  "trash_empty_title": "Tashlangan rejalar yo'q",
+  "trash_empty_desc": "O'chirilgan rejalaringiz shu yerda saqlanadi va istalgan vaqtda tiklanishi mumkin.",
+  "delete_permanently_confirm_title": "Rejani butunlay o'chirish?",
+  "delete_permanently_confirm_msg": "Bu reja butunlay o'chiriladi va uni qayta tiklab bo'lmaydi.",
+  "empty_trash_confirm_title": "Savatni tozalash?",
+  "empty_trash_confirm_msg": "Tashlangan barcha rejalar butunlay o'chiriladi va ularni qayta tiklab bo'lmaydi.",
+  "plan_restored_success": "Reja asl bo'limiga qayta tiklandi!",
+  "moved_to_trash_success": "Reja tashlangan rejalarga o'tkazildi"
 }
