@@ -22,6 +22,10 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       margin: margin,
       child: ClipRRect(
@@ -31,9 +35,18 @@ class GlassCard extends StatelessWidget {
           child: Container(
             padding: padding ?? const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: surfaceColor ?? AppColors.glassSurface,
+              color: surfaceColor ??
+                  (isDark
+                      ? AppColors.glassSurface
+                      : colorScheme.surface.withValues(alpha: 0.88)),
               borderRadius: BorderRadius.circular(borderRadius),
-              border: border ?? Border.all(color: AppColors.glassBorder, width: 0.8),
+              border: border ??
+                  Border.all(
+                    color: isDark
+                        ? AppColors.glassBorder
+                        : colorScheme.outlineVariant,
+                    width: 0.9,
+                  ),
             ),
             child: child,
           ),

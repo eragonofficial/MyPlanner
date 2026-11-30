@@ -31,6 +31,10 @@ class AmbientSoundBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActive = activeSounds.isNotEmpty;
     final isVeryNarrow = MediaQuery.sizeOf(context).width < 360;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final accentGreen = colorScheme.secondary;
 
     return GlassCard(
       margin: EdgeInsets.symmetric(
@@ -49,10 +53,10 @@ class AmbientSoundBar extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.graphic_eq_rounded,
                       size: 18,
-                      color: AppColors.primaryGreen,
+                      color: accentGreen,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
@@ -60,10 +64,10 @@ class AmbientSoundBar extends StatelessWidget {
                         LocaleKeys.ambientTitle.tr(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -72,16 +76,16 @@ class AmbientSoundBar extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryGreen.withValues(alpha: 0.2),
+                          color: accentGreen.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.primaryGreen, width: 0.8),
+                          border: Border.all(color: accentGreen, width: 0.8),
                         ),
                         child: Text(
                           '${activeSounds.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryGreen,
+                            color: accentGreen,
                           ),
                         ),
                       ),
@@ -98,10 +102,10 @@ class AmbientSoundBar extends StatelessWidget {
                   children: [
                     // Mute / Clear all button
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.volume_off_rounded,
                         size: 18,
-                        color: AppColors.textMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                       tooltip: LocaleKeys.soundNone.tr(),
                       padding: EdgeInsets.zero,
@@ -109,10 +113,10 @@ class AmbientSoundBar extends StatelessWidget {
                       onPressed: onClearAllSounds,
                     ),
                     const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.volume_down_rounded,
                       size: 16,
-                      color: AppColors.textMuted,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                     SizedBox(
                       width: isVeryNarrow ? 56 : 80,
@@ -121,9 +125,11 @@ class AmbientSoundBar extends StatelessWidget {
                         data: SliderTheme.of(context).copyWith(
                           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                           trackHeight: 2,
-                          activeTrackColor: AppColors.primaryGreen,
-                          inactiveTrackColor: AppColors.glassSurfaceLight,
-                          thumbColor: AppColors.primaryGreen,
+                          activeTrackColor: accentGreen,
+                          inactiveTrackColor: isDark
+                              ? AppColors.glassSurfaceLight
+                              : colorScheme.surfaceContainerHigh,
+                          thumbColor: accentGreen,
                           overlayShape: SliderComponentShape.noOverlay,
                         ),
                         child: Slider(
@@ -160,19 +166,23 @@ class AmbientSoundBar extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primaryGreen.withValues(alpha: 0.2)
-                            : AppColors.glassSurface,
+                            ? accentGreen.withValues(alpha: 0.16)
+                            : (isDark
+                                ? AppColors.glassSurface
+                                : colorScheme.surfaceContainer),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected
-                              ? AppColors.primaryGreen
-                              : AppColors.glassBorder,
+                              ? accentGreen
+                              : (isDark
+                                  ? AppColors.glassBorder
+                                  : colorScheme.outlineVariant),
                           width: isSelected ? 1.4 : 0.8,
                         ),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                                  color: accentGreen.withValues(alpha: 0.22),
                                   blurRadius: 8,
                                   spreadRadius: 1,
                                 ),
@@ -186,8 +196,8 @@ class AmbientSoundBar extends StatelessWidget {
                             sound.icon,
                             size: 18,
                             color: isSelected
-                                ? AppColors.primaryGreen
-                                : AppColors.textSecondary,
+                                ? accentGreen
+                                : colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -196,8 +206,8 @@ class AmbientSoundBar extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                               color: isSelected
-                                  ? AppColors.primaryGreen
-                                  : AppColors.textPrimary,
+                                  ? accentGreen
+                                  : colorScheme.onSurface,
                             ),
                           ),
                           if (isSelected) ...[

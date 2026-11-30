@@ -75,26 +75,33 @@ class CalendarNavigatorBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () => _pickCalendarDate(context),
-                child: Row(
-                  children: [
-                    Icon(Icons.calendar_today_rounded, size: 16, color: colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      formattedHeaderDate,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => _pickCalendarDate(context),
+                  child: Row(
+                    children: [
+                      Icon(Icons.calendar_today_rounded, size: 16, color: colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          formattedHeaderDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_drop_down, color: colorScheme.primary, size: 20),
-                  ],
+                      const SizedBox(width: 4),
+                      Icon(Icons.arrow_drop_down, color: colorScheme.primary, size: 20),
+                    ],
+                  ),
                 ),
               ),
-              if (!controller.isSelectedDateToday)
+              if (!controller.isSelectedDateToday) ...[
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: controller.jumpToToday,
                   child: Container(
@@ -114,6 +121,7 @@ class CalendarNavigatorBar extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
@@ -224,40 +232,46 @@ class CalendarNavigatorBar extends StatelessWidget {
             icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeWeek(-1),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.date_range_rounded, size: 16, color: colorScheme.primary),
-                  const SizedBox(width: 6),
-                  Text(
-                    weekRangeText,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.date_range_rounded, size: 16, color: colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        weekRangeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (!isCurrentWeek) ...[
+                  const SizedBox(height: 2),
+                  GestureDetector(
+                    onTap: controller.jumpToToday,
+                    child: Text(
+                      LocaleKeys.thisWeek.tr(),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ],
-              ),
-              if (!isCurrentWeek) ...[
-                const SizedBox(height: 2),
-                GestureDetector(
-                  onTap: controller.jumpToToday,
-                  child: Text(
-                    LocaleKeys.thisWeek.tr(),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.primary,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
               ],
-            ],
+            ),
           ),
           IconButton(
             icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
@@ -295,33 +309,38 @@ class CalendarNavigatorBar extends StatelessWidget {
                 icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
                 onPressed: () => controller.changeMonth(-1),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    monthYearText,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  if (!isCurrentMonth) ...[
-                    const SizedBox(height: 2),
-                    GestureDetector(
-                      onTap: controller.jumpToToday,
-                      child: Text(
-                        LocaleKeys.thisMonth.tr(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.primary,
-                          decoration: TextDecoration.underline,
-                        ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      monthYearText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
                     ),
+                    if (!isCurrentMonth) ...[
+                      const SizedBox(height: 2),
+                      GestureDetector(
+                        onTap: controller.jumpToToday,
+                        child: Text(
+                          LocaleKeys.thisMonth.tr(),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
               IconButton(
                 icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),
@@ -402,54 +421,60 @@ class CalendarNavigatorBar extends StatelessWidget {
             icon: Icon(Icons.chevron_left_rounded, color: colorScheme.primary),
             onPressed: () => controller.changeYear(-1),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$selectedYear',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                      color: isCurrentYear ? colorScheme.primary : colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isLeap
-                          ? AppColors.accentAmber.withValues(alpha: 0.2)
-                          : colorScheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: isLeap
-                            ? AppColors.accentAmber.withValues(alpha: 0.5)
-                            : colorScheme.outlineVariant,
-                      ),
-                    ),
-                    child: Text(
-                      isLeap ? LocaleKeys.leapYear.tr() : LocaleKeys.regularYear.tr(),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      '$selectedYear',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: isLeap
-                            ? AppColors.accentAmber
-                            : colorScheme.onSurfaceVariant,
+                        letterSpacing: 1,
+                        color: isCurrentYear ? colorScheme.primary : colorScheme.onSurface,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                LocaleKeys.daysCount.tr(args: ['$daysCount']),
-                style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
-              ),
-            ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isLeap
+                            ? AppColors.accentAmber.withValues(alpha: 0.2)
+                            : colorScheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isLeap
+                              ? AppColors.accentAmber.withValues(alpha: 0.5)
+                              : colorScheme.outlineVariant,
+                        ),
+                      ),
+                      child: Text(
+                        isLeap ? LocaleKeys.leapYear.tr() : LocaleKeys.regularYear.tr(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: isLeap
+                              ? AppColors.accentAmber
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  LocaleKeys.daysCount.tr(args: ['$daysCount']),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
           IconButton(
             icon: Icon(Icons.chevron_right_rounded, color: colorScheme.primary),

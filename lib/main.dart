@@ -44,6 +44,10 @@ void main() async {
       path: LanguageManager.path,
       fallbackLocale: LanguageManager.fallbackLocale,
       startLocale: LanguageManager.en,
+      useOnlyLangCode: false,
+      useFallbackTranslations: true,
+      saveLocale: true,
+      assetLoader: const WebSafeRootBundleAssetLoader(),
       child: MyPlannerApp(
         plannerController: plannerController,
         pomodoroController: pomodoroController,
@@ -85,6 +89,7 @@ class MyPlannerApp extends StatelessWidget {
         builder: (context, themeMode, _) {
           return MaterialApp(
             title: LocaleKeys.appName.tr(),
+            onGenerateTitle: (_) => LocaleKeys.appName.tr(),
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
@@ -189,6 +194,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final overlayStyle = SystemUiOverlayStyle(

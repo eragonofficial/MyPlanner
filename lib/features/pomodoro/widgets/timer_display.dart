@@ -73,6 +73,9 @@ class _TimerDisplayState extends State<TimerDisplay>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final themeColor = widget.phase.color;
     final size = MediaQuery.sizeOf(context);
     final double ringSize = (size.height < 680 || size.width < 360)
@@ -154,7 +157,9 @@ class _TimerDisplayState extends State<TimerDisplay>
                   value: 1.0,
                   strokeWidth: 8,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.glassSurfaceLight.withValues(alpha: 0.15),
+                    isDark
+                        ? AppColors.glassSurfaceLight.withValues(alpha: 0.15)
+                        : colorScheme.surfaceContainerHigh,
                   ),
                 ),
               ),
@@ -223,7 +228,7 @@ class _TimerDisplayState extends State<TimerDisplay>
                       fontSize: timeFontSize,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 2,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -235,10 +240,10 @@ class _TimerDisplayState extends State<TimerDisplay>
                       '${widget.currentSession}',
                       '${widget.totalSessions}',
                     ]),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

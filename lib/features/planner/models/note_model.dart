@@ -185,14 +185,12 @@ class NoteModel {
       'is_completed': isCompleted,
       'is_deleted': isDeleted,
       'deleted_at': deletedAt?.toIso8601String(),
+      'reminder_time': reminderTime?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
     if (userId != null && userId!.isNotEmpty) {
       map['user_id'] = userId;
-    }
-    if (reminderTime != null) {
-      map['reminder_time'] = reminderTime!.toIso8601String();
     }
     return map;
   }

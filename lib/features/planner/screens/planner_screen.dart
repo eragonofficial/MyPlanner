@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/services/supabase_service.dart';
@@ -9,6 +10,7 @@ import '../../../shared/widgets/animated_aurora_background.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
+import '../../../shared/widgets/theme_switcher.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
 import '../controllers/planner_controller.dart';
 import '../models/note_model.dart';
@@ -330,7 +332,7 @@ class PlannerScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                 decoration: BoxDecoration(
                   color: !isUncompletedSelected
                       ? colorScheme.primary.withValues(alpha: 0.16)
@@ -351,16 +353,20 @@ class PlannerScreen extends StatelessWidget {
                           : colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      LocaleKeys.allPlansTab.tr(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: !isUncompletedSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: !isUncompletedSelected
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        LocaleKeys.allPlansTab.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: !isUncompletedSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: !isUncompletedSelected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -376,7 +382,7 @@ class PlannerScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                 decoration: BoxDecoration(
                   color: isUncompletedSelected
                       ? AppColors.accentRed.withValues(alpha: 0.2)
@@ -397,16 +403,20 @@ class PlannerScreen extends StatelessWidget {
                           : colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      LocaleKeys.uncompletedPlansTab.tr(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isUncompletedSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: isUncompletedSelected
-                            ? AppColors.accentRed
-                            : colorScheme.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        LocaleKeys.uncompletedPlansTab.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isUncompletedSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: isUncompletedSelected
+                              ? AppColors.accentRed
+                              : colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     if (uncompletedCount > 0) ...[
@@ -726,6 +736,7 @@ class PlannerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
@@ -778,7 +789,6 @@ class PlannerScreen extends StatelessWidget {
         }
 
         final isDesktop = Responsive.isDesktop(context);
-        final columns = Responsive.taskGridColumns(context);
         final screenWidth = MediaQuery.sizeOf(context).width;
         final isVeryNarrow = screenWidth < 360;
         final theme = Theme.of(context);
@@ -789,6 +799,8 @@ class PlannerScreen extends StatelessWidget {
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
             automaticallyImplyLeading: false,
+            leadingWidth: isVeryNarrow ? 42 : null,
+            titleSpacing: isDesktop ? 16 : (isVeryNarrow ? 0 : 4),
             leading: isDesktop
                 ? null
                 : IconButton(
@@ -807,7 +819,7 @@ class PlannerScreen extends StatelessWidget {
                         : LocaleKeys.plannerTitle.tr(), // "Mening Rejalarim" / "My Plans"
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: isVeryNarrow ? 17 : 19,
+                      fontSize: isVeryNarrow ? 16 : 18,
                       color: colorScheme.onSurface,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -816,20 +828,31 @@ class PlannerScreen extends StatelessWidget {
               ],
             ),
             actions: [
-              // Language Selector Dropdown on Workspace Top Bar (Tablet & Desktop)
-              if (screenWidth >= 560)
-                const Padding(
-                  padding: EdgeInsets.only(right: 6),
-                  child: Center(
-                    child: LanguageDropdownButton(
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              // Language Selector shifted left to make room for Theme Switcher
+              Padding(
+                padding: EdgeInsets.only(right: isVeryNarrow ? 4 : 6),
+                child: Center(
+                  child: LanguageDropdownButton(
+                    compact: screenWidth < 400,
+                    showChevron: screenWidth >= 440,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth < 400 ? 7 : 9,
+                      vertical: 5,
                     ),
                   ),
                 ),
+              ),
+              // Vertically stacked 3-mode Theme Switcher (Auto / Light / Dark)
+              Padding(
+                padding: EdgeInsets.only(right: isVeryNarrow ? 2 : 6),
+                child: const Center(child: ThemeSwitcher(stacked: true)),
+              ),
               // Analytics Dashboard Shortcut Button (Mobile & Tablet; Desktop uses sidebar)
               if (!isDesktop)
                 IconButton(
                   icon: Icon(Icons.insights_rounded, color: colorScheme.primary, size: 22),
+                  visualDensity:
+                      isVeryNarrow ? VisualDensity.compact : VisualDensity.standard,
                   tooltip: LocaleKeys.analytics.tr(),
                   onPressed: () {
                     Navigator.of(context).push(
@@ -882,9 +905,9 @@ class PlannerScreen extends StatelessWidget {
                   maxScale: 1.04,
                   animate: controller.syncStatus == SyncStatus.syncing,
                   child: Container(
-                    margin: EdgeInsets.only(right: isVeryNarrow ? 10 : 16),
+                    margin: EdgeInsets.only(right: isVeryNarrow ? 8 : 16),
                     padding: EdgeInsets.symmetric(
-                      horizontal: isVeryNarrow ? 8 : 10,
+                      horizontal: isVeryNarrow ? 7 : 10,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
@@ -898,7 +921,7 @@ class PlannerScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildSyncIcon(isGuest, controller.syncStatus),
-                        if (!isVeryNarrow) ...[
+                        if (screenWidth >= 480) ...[
                           const SizedBox(width: 5),
                           Text(
                             _getSyncBadgeText(isGuest, controller.syncStatus),
@@ -927,7 +950,10 @@ class PlannerScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(
                   horizontal: Responsive.isMobile(context) ? 0 : 16,
                 ),
-                child: CustomScrollView(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = Responsive.gridColumnsForWidth(constraints.maxWidth);
+                    return CustomScrollView(
                   slivers: [
                 // Guest Banner (when unauthenticated)
                 if (isGuest)
@@ -1343,7 +1369,9 @@ class PlannerScreen extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
-            ),
+            );
+                  },
+                ),
           ),
         ),
       ),

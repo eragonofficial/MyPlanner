@@ -125,7 +125,7 @@ class PlannerRepository {
     final userId = SupabaseService.currentUserId;
     if (userId == null) return false;
 
-    final updatedList = [note, ...currentNotes];
+    final updatedList = [note, ...currentNotes.where((n) => n.id != note.id)];
     await _localStorage.saveNotes(updatedList.map((n) => n.toMap()).toList(), userId: userId);
 
     if (SupabaseService.isReady && SupabaseService.isAuthenticated) {

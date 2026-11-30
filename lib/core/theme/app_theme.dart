@@ -8,15 +8,15 @@ class AppTheme {
       onPrimary: Colors.black,
       secondary: AppColors.primaryGreen,
       onSecondary: Colors.black,
-      surface: AppColors.darkBgSecondary,
+      surface: AppColors.darkBgCard,
       onSurface: AppColors.textPrimary,
       onSurfaceVariant: AppColors.textSecondary,
       surfaceContainerLowest: AppColors.darkBg,
-      surfaceContainerLow: Color(0xFF161E2E),
+      surfaceContainerLow: Color(0xFF111B21),
       surfaceContainer: AppColors.darkBgSecondary,
-      surfaceContainerHigh: Color(0xFF283548),
-      outline: Color(0xFF475569),
-      outlineVariant: Color(0xFF334155),
+      surfaceContainerHigh: Color(0xFF1F2F38),
+      outline: Color(0xFF3E5562),
+      outlineVariant: Color(0xFF283A44),
       error: AppColors.accentRed,
       onError: Colors.white,
     );
@@ -25,7 +25,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBg,
-      dividerColor: const Color(0xFF334155),
+      cardColor: AppColors.darkBgCard,
+      dividerColor: const Color(0xFF283A44),
       colorScheme: scheme,
       textTheme: const TextTheme(
         bodyLarge: TextStyle(color: AppColors.textPrimary),
@@ -45,7 +46,7 @@ class AppTheme {
         iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       drawerTheme: const DrawerThemeData(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: AppColors.darkBgCard,
         elevation: 16,
       ),
       cardTheme: CardThemeData(
@@ -53,25 +54,25 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF334155), width: 0.9),
+          side: const BorderSide(color: Color(0xFF283A44), width: 0.9),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: AppColors.darkBgCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFF334155), width: 1.0),
+          side: const BorderSide(color: Color(0xFF283A44), width: 1.0),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.darkBgSecondary,
+        color: AppColors.darkBgCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Color(0xFF334155)),
+          side: const BorderSide(color: Color(0xFF283A44)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: AppColors.darkBgCard,
         contentTextStyle: const TextStyle(color: AppColors.textPrimary),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -81,11 +82,11 @@ class AppTheme {
         fillColor: AppColors.darkBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: Color(0xFF283A44)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: Color(0xFF283A44)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -120,6 +121,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBg,
+      cardColor: AppColors.lightBgCard,
       dividerColor: AppColors.lightBorder,
       colorScheme: scheme,
       textTheme: const TextTheme(

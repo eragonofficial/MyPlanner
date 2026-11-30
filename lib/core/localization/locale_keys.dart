@@ -35,6 +35,7 @@ class LocaleKeys {
   static const String priorityHigh = 'priority_high';
   static const String save = 'save';
   static const String cancel = 'cancel';
+  static const String ok = 'ok';
   static const String delete = 'delete';
   static const String deleteConfirmTitle = 'delete_confirm_title';
   static const String deleteConfirmMsg = 'delete_confirm_msg';

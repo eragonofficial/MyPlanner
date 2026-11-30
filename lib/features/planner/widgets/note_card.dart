@@ -376,124 +376,136 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
                           ],
                         ),
                         const SizedBox(height: 10),
-                        // Bottom row: Priority pill, Target Date, and Quick Reschedule Button
-                        Row(
-                          children: [
-                            // Priority badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: note.priority.color.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: note.priority.color.withValues(alpha: 0.4),
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Text(
-                                note.priority.labelKey.tr(),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: note.priority.color,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            // Target date
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 13,
-                                  color: isOverdue ? AppColors.accentRed : metaColor,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  formattedDate,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isOverdue ? AppColors.accentRed : metaColor,
-                                    fontWeight: isOverdue ? FontWeight.bold : FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (note.reminderTime != null) ...[
-                              const SizedBox(width: 8),
-                              Row(
+                        // Bottom row: Metadata chips + Quick Reschedule / Status label
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Icon(
-                                    Icons.alarm_rounded,
-                                    size: 13,
-                                    color: note.isCompleted
-                                        ? metaColor
-                                        : colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    DateFormat('HH:mm').format(note.reminderTime!),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: note.isCompleted
-                                          ? metaColor
-                                          : colorScheme.primary,
+                                  // Priority badge
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: note.priority.color.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: note.priority.color.withValues(alpha: 0.4),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      note.priority.labelKey.tr(),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: note.priority.color,
+                                      ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                            const Spacer(),
-
-                            // Quick Reschedule action or Status label
-                            if (isOverdue && widget.onReschedule != null)
-                              InkWell(
-                                onTap: widget.onReschedule,
-                                borderRadius: BorderRadius.circular(8),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.primary.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: colorScheme.primary.withValues(alpha: 0.4),
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  child: Row(
+                                  // Target date
+                                  Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.event_repeat_rounded,
-                                          size: 13, color: colorScheme.primary),
+                                      Icon(
+                                        Icons.calendar_today_outlined,
+                                        size: 13,
+                                        color: isOverdue ? AppColors.accentRed : metaColor,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
-                                        LocaleKeys.rescheduleToToday.tr(),
+                                        formattedDate,
                                         style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: colorScheme.primary,
+                                          fontSize: 12,
+                                          color: isOverdue ? AppColors.accentRed : metaColor,
+                                          fontWeight: isOverdue ? FontWeight.bold : FontWeight.w500,
                                         ),
                                       ),
                                     ],
                                   ),
-                                ),
-                              )
-                            else
-                              Text(
-                                note.isCompleted
-                                    ? LocaleKeys.taskCompleted.tr()
-                                    : LocaleKeys.taskPending.tr(),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: note.isCompleted
-                                      ? (isDark ? AppColors.primaryGreen : const Color(0xFF047857))
-                                      : metaColor,
-                                ),
+                                  if (note.reminderTime != null)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.alarm_rounded,
+                                          size: 13,
+                                          color: note.isCompleted
+                                              ? metaColor
+                                              : colorScheme.primary,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          DateFormat('HH:mm').format(note.reminderTime!),
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: note.isCompleted
+                                                ? metaColor
+                                                : colorScheme.primary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
                               ),
-                          ],
+
+                              // Quick Reschedule action or Status label
+                              if (isOverdue && widget.onReschedule != null)
+                                InkWell(
+                                  onTap: widget.onReschedule,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.primary.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: colorScheme.primary.withValues(alpha: 0.4),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.event_repeat_rounded,
+                                            size: 13, color: colorScheme.primary),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          LocaleKeys.rescheduleToToday.tr(),
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: colorScheme.primary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              else
+                                Text(
+                                  note.isCompleted
+                                      ? LocaleKeys.taskCompleted.tr()
+                                      : LocaleKeys.taskPending.tr(),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: note.isCompleted
+                                        ? (isDark ? AppColors.primaryGreen : const Color(0xFF047857))
+                                        : metaColor,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

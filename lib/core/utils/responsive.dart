@@ -49,6 +49,18 @@ class Responsive {
     if (w < desktopBreakpoint) return 2;
     return 3;
   }
+
+  static int gridColumnsForWidth(double availableWidth) {
+    if (availableWidth < mobileBreakpoint) return 1;
+    if (availableWidth < 960) return 2;
+    return 3;
+  }
+
+  static int featureColumnsForWidth(double availableWidth) {
+    if (availableWidth < mobileBreakpoint) return 1;
+    if (availableWidth < desktopBreakpoint) return 2;
+    return 4;
+  }
 }
 
 /// Centers content on wide monitors with a clean [maxWidth] while
@@ -67,14 +79,22 @@ class ResponsiveContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(
-          padding: padding ?? EdgeInsets.zero,
-          child: child,
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final effectiveMaxWidth = constraints.maxWidth.isFinite && constraints.maxWidth < maxWidth
+            ? constraints.maxWidth
+            : maxWidth;
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: effectiveMaxWidth),
+            child: Padding(
+              padding: padding ?? EdgeInsets.zero,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }

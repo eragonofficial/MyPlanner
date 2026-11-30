@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../features/auth/screens/auth_screen.dart';
@@ -125,11 +126,11 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final isLoggedIn = SupabaseService.isAuthenticated;
     final displayName = SupabaseService.currentUserDisplayName;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     final drawerContent = SafeArea(
       child: Column(
@@ -177,20 +178,18 @@ class AppDrawer extends StatelessWidget {
                                     color: colorScheme.onSurface,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isLoggedIn
-                                      ? LocaleKeys.profileNavTitle.tr()
-                                      : LocaleKeys.navSyncOffline.tr(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: isLoggedIn
-                                        ? colorScheme.primary
-                                        : colorScheme.onSurfaceVariant,
+                                if (!isLoggedIn) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    LocaleKeys.navSyncOffline.tr(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
@@ -198,7 +197,7 @@ class AppDrawer extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(left: 6),
                               child: Icon(
-                                Icons.person_outline_rounded,
+                                Icons.person_outline,
                                 size: 18,
                                 color: colorScheme.primary,
                               ),
@@ -323,31 +322,12 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
 
-                  // Personal Profile ("Shaxsiy profil")
-                  _staggerItem(
-                    3,
-                    _buildNavItem(
-                      context: context,
-                      icon: Icons.person_outline,
-                      title: LocaleKeys.profileNavTitle.tr(),
-                      isSelected: currentModule == MainModule.profile,
-                      onTap: () {
-                        if (isLoggedIn) {
-                          onSelectModule(MainModule.profile);
-                          _closeDrawerIfTemporary(context);
-                        } else {
-                          _openAuthScreen(context);
-                        }
-                      },
-                    ),
-                  ),
-
                   // Daily Reminder Settings Button
-                  _staggerItem(4, _buildDailyReminderTile(context)),
+                  _staggerItem(3, _buildDailyReminderTile(context)),
 
                   // Feedback & Suggestions Button
                   _staggerItem(
-                    5,
+                    4,
                     _buildNavItem(
                       context: context,
                       icon: Icons.rate_review_outlined,
@@ -360,6 +340,25 @@ class AppDrawer extends StatelessWidget {
                           final rootCtx = Navigator.of(context).context;
                           Navigator.of(context).pop();
                           FeedbackDialog.show(rootCtx);
+                        }
+                      },
+                    ),
+                  ),
+
+                  // Personal Profile ("Shaxsiy profil") at bottom of navigation sections
+                  _staggerItem(
+                    5,
+                    _buildNavItem(
+                      context: context,
+                      icon: Icons.person_outline,
+                      title: LocaleKeys.profileNavTitle.tr(),
+                      isSelected: currentModule == MainModule.profile,
+                      onTap: () {
+                        if (isLoggedIn) {
+                          onSelectModule(MainModule.profile);
+                          _closeDrawerIfTemporary(context);
+                        } else {
+                          _openAuthScreen(context);
                         }
                       },
                     ),
@@ -517,7 +516,7 @@ class AppDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      backgroundColor: isDark ? colorScheme.surface : AppColors.lightBgCard,
+      backgroundColor: theme.cardColor,
       child: drawerContent,
     );
   }
@@ -566,6 +565,7 @@ class AppDrawer extends StatelessWidget {
           }
         },
         child: ListTile(
+          horizontalTitleGap: 10,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(
             Icons.notifications_active_outlined,
@@ -574,34 +574,41 @@ class AppDrawer extends StatelessWidget {
           ),
           title: Text(
             LocaleKeys.dailyReminderTitle.tr(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
               color: colorScheme.onSurface,
             ),
           ),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: isEnabled
-                  ? colorScheme.primary.withValues(alpha: 0.14)
-                  : colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 112),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
                 color: isEnabled
-                    ? colorScheme.primary.withValues(alpha: 0.4)
-                    : colorScheme.outlineVariant,
-                width: 0.8,
+                    ? colorScheme.primary.withValues(alpha: 0.14)
+                    : colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isEnabled
+                      ? colorScheme.primary.withValues(alpha: 0.4)
+                      : colorScheme.outlineVariant,
+                  width: 0.8,
+                ),
               ),
-            ),
-            child: Text(
-              isEnabled
-                  ? '$reminderTime (${interval == 1 ? LocaleKeys.reminderEvery1Hour.tr() : LocaleKeys.reminderEvery2Hours.tr()})'
-                  : LocaleKeys.taskPending.tr(),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              child: Text(
+                isEnabled
+                    ? '$reminderTime (${interval == 1 ? LocaleKeys.reminderEvery1Hour.tr() : LocaleKeys.reminderEvery2Hours.tr()})'
+                    : LocaleKeys.taskPending.tr(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: isEnabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
@@ -715,7 +722,7 @@ class AppDrawer extends StatelessWidget {
             _buildTreeBranchItem(
               context: context,
               title: LocaleKeys.deletedPlans.tr(),
-              icon: Icons.delete_outline_rounded,
+              icon: Icons.delete_outline,
               isSelected: isPlannerSelected && isTrashSelected,
               count: deletedTasksCount,
               isLast: true,
@@ -815,12 +822,18 @@ class AppDrawer extends StatelessWidget {
                       Icon(
                         icon,
                         size: 16,
-                        color: isSelected ? activeColor : colorScheme.onSurfaceVariant,
+                        color: isSelected
+                            ? activeColor
+                            : (accentColor != null
+                                ? accentColor.withValues(alpha: 0.85)
+                                : colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,

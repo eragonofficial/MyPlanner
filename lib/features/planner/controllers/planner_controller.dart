@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/supabase_service.dart';
 import '../data/planner_repository.dart';
@@ -416,9 +418,27 @@ class PlannerController extends ChangeNotifier {
         ? pendingPlans
         : _notes.where((n) => !n.isDeleted && !n.isCompleted).map((n) => n.title.trim()).toList();
 
+    String? notifTitle;
+    String? singleBody;
+    String? multiBody;
+    if (titlesToRemind.isNotEmpty) {
+      try {
+        notifTitle = LocaleKeys.planReminderNotificationTitle.tr();
+        singleBody = LocaleKeys.planReminderSingleMsg.tr(args: [titlesToRemind.first]);
+        if (titlesToRemind.length > 1) {
+          multiBody = LocaleKeys.planReminderMultiMsg.tr(
+            args: [titlesToRemind.first, '${titlesToRemind.length - 1}'],
+          );
+        }
+      } catch (_) {}
+    }
+
     _notificationService.scheduleHourlyPlanReminders(
       intervalHours: intervalHours,
       uncompletedPlanTitles: titlesToRemind,
+      title: notifTitle,
+      singlePlanBody: singleBody,
+      multiPlanBody: multiBody,
     );
   }
 

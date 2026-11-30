@@ -17,6 +17,10 @@ class SessionDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(targetSessions, (index) {
@@ -31,18 +35,20 @@ class SessionDots extends StatelessWidget {
           decoration: BoxDecoration(
             color: isCompleted
                 ? activeColor
-                : (isCurrent && isRunning ? activeColor.withOpacity(0.7) : Colors.transparent),
+                : (isCurrent && isRunning
+                    ? activeColor.withValues(alpha: 0.7)
+                    : Colors.transparent),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
               color: isCompleted || (isCurrent && isRunning)
                   ? activeColor
-                  : AppColors.glassBorder,
+                  : (isDark ? AppColors.glassBorder : colorScheme.outline),
               width: 1.5,
             ),
             boxShadow: isCompleted || (isCurrent && isRunning)
                 ? [
                     BoxShadow(
-                      color: activeColor.withOpacity(0.4),
+                      color: activeColor.withValues(alpha: 0.4),
                       blurRadius: 8,
                       spreadRadius: 1,
                     )

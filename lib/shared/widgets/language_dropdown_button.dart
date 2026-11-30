@@ -4,16 +4,19 @@ import '../../core/localization/language_manager.dart';
 import '../../core/localization/locale_keys.dart';
 
 /// Reusable dropdown button to switch between the 5 supported languages.
-/// Works cleanly on both Android mobile and Web across Dark and Light modes.
+/// Displays the active language clearly on the pill button and works
+/// seamlessly on both Android mobile and Web across Dark and Light modes.
 class LanguageDropdownButton extends StatefulWidget {
   final bool isExpanded;
   final bool showChevron;
+  final bool compact;
   final EdgeInsetsGeometry? padding;
 
   const LanguageDropdownButton({
     super.key,
     this.isExpanded = false,
     this.showChevron = true,
+    this.compact = false,
     this.padding,
   });
 
@@ -29,7 +32,8 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final currentLocale = context.locale;
+    final currentLocale = LanguageManager.watchLocale(context);
+    final currentLang = LanguageManager.getLanguageItem(currentLocale);
 
     final bgColor = isDark
         ? colorScheme.surface.withValues(alpha: 0.85)
@@ -37,6 +41,10 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
     final borderColor = colorScheme.outlineVariant;
     final textColor = colorScheme.onSurface;
     final iconColor = colorScheme.primary;
+
+    final String buttonText = widget.isExpanded
+        ? currentLang.nativeName
+        : (widget.compact ? currentLang.compactCode : currentLang.buttonLabel);
 
     return Theme(
       data: theme.copyWith(
@@ -56,26 +64,27 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
       child: PopupMenuButton<LanguageItem>(
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
-        tooltip: LocaleKeys.languages.tr(),
+        tooltip: '${LocaleKeys.languages.tr()}: ${currentLang.nativeName}',
         onOpened: () {
           setState(() => _isOpen = true);
         },
         onCanceled: () {
           setState(() => _isOpen = false);
         },
-        onSelected: (LanguageItem item) {
+        onSelected: (LanguageItem item) async {
           setState(() => _isOpen = false);
-          context.setLocale(item.locale);
+          await context.setLocale(item.locale);
         },
         itemBuilder: (BuildContext ctx) {
           return LanguageManager.languages.map((item) {
-            final isSelected = currentLocale.languageCode == item.locale.languageCode &&
-                currentLocale.scriptCode == item.locale.scriptCode;
+            final isSelected =
+                currentLocale.languageCode == item.locale.languageCode &&
+                    currentLocale.scriptCode == item.locale.scriptCode;
 
             return PopupMenuItem<LanguageItem>(
               value: item,
               padding: EdgeInsets.zero,
-              height: 44,
+              height: 46,
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -93,17 +102,43 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      item.flag,
-                      style: const TextStyle(fontSize: 18),
+                    Container(
+                      width: 28,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? colorScheme.primary.withValues(alpha: 0.2)
+                            : colorScheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isSelected
+                              ? colorScheme.primary.withValues(alpha: 0.45)
+                              : colorScheme.outlineVariant,
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        item.compactCode,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: isSelected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         item.nativeName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.w500,
                           color: isSelected
                               ? colorScheme.primary
                               : colorScheme.onSurface,
@@ -125,7 +160,9 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: widget.padding ??
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              (widget.compact
+                  ? const EdgeInsets.symmetric(horizontal: 7, vertical: 5)
+                  : const EdgeInsets.symmetric(horizontal: 11, vertical: 7)),
           decoration: BoxDecoration(
             color: _isOpen
                 ? colorScheme.primary.withValues(alpha: isDark ? 0.15 : 0.1)
@@ -156,23 +193,30 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 children: [
                   Icon(
                     Icons.language_rounded,
-                    size: 16,
+                    size: widget.compact ? 15 : 16,
                     color: _isOpen ? colorScheme.primary : iconColor,
                   ),
-                  const SizedBox(width: 7),
-                  Text(
-                    LocaleKeys.languages.tr(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: _isOpen ? colorScheme.primary : textColor,
-                      letterSpacing: 0.3,
+                  SizedBox(width: widget.compact ? 4 : 6),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: widget.isExpanded ? 170 : 104,
+                    ),
+                    child: Text(
+                      buttonText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: widget.compact ? 11 : 12,
+                        fontWeight: FontWeight.w600,
+                        color: _isOpen ? colorScheme.primary : textColor,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ],
               ),
-              if (widget.showChevron) ...[
-                if (!widget.isExpanded) const SizedBox(width: 5),
+              if (widget.showChevron && (!widget.compact || widget.isExpanded)) ...[
+                if (!widget.isExpanded) const SizedBox(width: 4),
                 AnimatedRotation(
                   turns: _isOpen ? 0.5 : 0.0,
                   duration: const Duration(milliseconds: 200),

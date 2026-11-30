@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
+import '../../../shared/widgets/theme_switcher.dart';
 import '../../../shared/widgets/animated_aurora_background.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
@@ -41,23 +42,24 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
   void _showAssetMissingNotice(String soundKey) {
     if (!mounted) return;
+    final colorScheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: colorScheme.surface,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.glassBorder),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
         content: Row(
           children: [
-            const Icon(Icons.info_outline, color: AppColors.primaryGreen, size: 20),
+            Icon(Icons.info_outline, color: colorScheme.secondary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 LocaleKeys.soundMissingNotice.tr(args: [soundKey]),
-                style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 12, color: colorScheme.onSurface),
               ),
             ),
           ],
@@ -69,33 +71,34 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
   void _showNotificationDialog(String titleKey, String messageKey) {
     if (!mounted) return;
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkBgSecondary,
+        backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.primaryGreen),
+          side: BorderSide(color: colorScheme.secondary),
         ),
         title: Text(
           titleKey.tr(),
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppColors.primaryGreen,
+            color: colorScheme.secondary,
           ),
         ),
         content: Text(
           messageKey.tr(),
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: colorScheme.onSurface),
         ),
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
-              foregroundColor: Colors.black,
+              backgroundColor: colorScheme.secondary,
+              foregroundColor: colorScheme.onSecondary,
             ),
-            child: const Text('OK'),
+            child: Text(LocaleKeys.ok.tr()),
           ),
         ],
       ),
@@ -104,7 +107,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final controller = widget.controller;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return AnimatedBuilder(
       animation: controller,
@@ -116,20 +123,20 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
         final isCompactHeight = size.height < 680;
         final isVeryNarrow = size.width < 360;
 
-        return Theme(
-          data: AppTheme.darkTheme,
-          child: Scaffold(
-            backgroundColor: AppColors.darkBg,
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
           body: AnimatedAuroraBackground(
             intensity: 0.9,
             child: Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.darkNatureGradient,
+              decoration: BoxDecoration(
+                gradient: isDark
+                    ? AppColors.darkNatureGradient
+                    : AppColors.lightNatureGradient,
               ),
               child: SafeArea(
                 child: Column(
                   children: [
-                    // Top App Bar with Drawer button, Title, and Language Dropdown
+                    // Top App Bar with Drawer button, Title, Theme Switcher, and Language Dropdown
                     ResponsiveContainer(
                       maxWidth: Responsive.contentMaxWidth(context),
                       padding: EdgeInsets.symmetric(
@@ -157,24 +164,33 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: isVeryNarrow ? 16 : 18,
-                                    color: AppColors.textPrimary,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 Text(
                                   LocaleKeys.pomodoroSubtitle.tr(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // Language Selector Dropdown on Pomodoro Screen Top Bar
-                          const LanguageDropdownButton(),
+                          // Language Selector Dropdown
+                          LanguageDropdownButton(
+                            compact: size.width < 380,
+                            showChevron: size.width >= 420,
+                            padding: isVeryNarrow
+                                ? const EdgeInsets.symmetric(horizontal: 7, vertical: 5)
+                                : null,
+                          ),
+                          SizedBox(width: isVeryNarrow ? 4 : 6),
+                          // Vertically stacked 3-mode Theme Switcher beside Languages
+                          const ThemeSwitcher(stacked: true),
                         ],
                       ),
                     ),
@@ -256,8 +272,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                                         onPressed: controller.reset,
                                         iconSize: isCompactHeight ? 22 : 26,
                                         style: IconButton.styleFrom(
-                                          backgroundColor: AppColors.glassSurface,
-                                          foregroundColor: AppColors.textSecondary,
+                                          backgroundColor: isDark
+                                              ? AppColors.glassSurface
+                                              : colorScheme.surfaceContainer,
+                                          foregroundColor: colorScheme.onSurfaceVariant,
                                           padding: EdgeInsets.all(isCompactHeight ? 12 : 16),
                                         ),
                                         icon: const Icon(Icons.refresh_rounded),
@@ -320,8 +338,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                                             : null,
                                         iconSize: isCompactHeight ? 22 : 26,
                                         style: IconButton.styleFrom(
-                                          backgroundColor: AppColors.glassSurface,
-                                          foregroundColor: AppColors.textSecondary,
+                                          backgroundColor: isDark
+                                              ? AppColors.glassSurface
+                                              : colorScheme.surfaceContainer,
+                                          foregroundColor: colorScheme.onSurfaceVariant,
                                           padding: EdgeInsets.all(isCompactHeight ? 12 : 16),
                                         ),
                                         icon: const Icon(Icons.skip_next_rounded),
@@ -355,13 +375,16 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               ),
             ),
           ),
-        ),
         );
       },
     );
   }
 
   Widget _buildModeSelector(PomodoroController controller) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return GlassCard(
       padding: const EdgeInsets.all(4),
       borderRadius: 14,
@@ -376,12 +399,14 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.glassSurfaceLight
+                      ? (isDark
+                          ? AppColors.glassSurfaceLight
+                          : colorScheme.secondary.withValues(alpha: 0.14))
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: isSelected
                       ? Border.all(
-                          color: AppColors.primaryGreen.withValues(alpha: 0.5),
+                          color: colorScheme.secondary.withValues(alpha: 0.55),
                           width: 1,
                         )
                       : null,
@@ -395,8 +420,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     color: isSelected
-                        ? AppColors.primaryGreen
-                        : AppColors.textSecondary,
+                        ? colorScheme.secondary
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -408,6 +433,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   }
 
   Widget _buildSessionSelector(PomodoroController controller) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return GlassCard(
       padding: const EdgeInsets.all(4),
       borderRadius: 14,
@@ -422,12 +449,12 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primaryGreen.withValues(alpha: 0.2)
+                      ? colorScheme.secondary.withValues(alpha: 0.18)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: isSelected
                       ? Border.all(
-                          color: AppColors.primaryGreen,
+                          color: colorScheme.secondary,
                           width: 1,
                         )
                       : null,
@@ -439,8 +466,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     color: isSelected
-                        ? AppColors.primaryGreen
-                        : AppColors.textSecondary,
+                        ? colorScheme.secondary
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),

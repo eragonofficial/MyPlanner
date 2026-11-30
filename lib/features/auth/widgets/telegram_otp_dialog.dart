@@ -150,14 +150,13 @@ class _TelegramOtpDialogState extends State<TelegramOtpDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dialogBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final dialogBorder =
-        isDark ? kTelegramBlue.withValues(alpha: 0.45) : const Color(0xFFE2E8F0);
-    final textPrimary = isDark ? AppColors.textPrimary : AppColors.textOnLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary;
-    final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final dialogBg = theme.cardColor;
+    final dialogBorder = colorScheme.outlineVariant;
+    final textPrimary = colorScheme.onSurface;
+    final textSecondary = colorScheme.onSurfaceVariant;
+    final inputBg = colorScheme.surfaceContainer;
 
     final innerPadding = MediaQuery.sizeOf(context).width < 360 ? 18.0 : 24.0;
 
@@ -294,9 +293,7 @@ class _TelegramOtpDialogState extends State<TelegramOtpDialog> {
                   counterText: '',
                   hintText: LocaleKeys.otpHint.tr(),
                   hintStyle: TextStyle(
-                    color: isDark
-                        ? AppColors.textMuted
-                        : AppColors.textOnLightMuted,
+                    color: textSecondary,
                     fontSize: 16,
                     letterSpacing: 4,
                   ),
@@ -308,11 +305,7 @@ class _TelegramOtpDialogState extends State<TelegramOtpDialog> {
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
-                      color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFCBD5E1),
-                    ),
+                    borderSide: BorderSide(color: dialogBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),

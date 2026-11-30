@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Backgrounds
-  static const Color darkBg = Color(0xFF0F172A);
-  static const Color darkBgSecondary = Color(0xFF1E293B);
-  static const Color darkBgCard = Color(0xFF1E293B);
+  static const Color darkBg = Color(0xFF0B1215);
+  static const Color darkBgSecondary = Color(0xFF162229);
+  static const Color darkBgCard = Color(0xFF162229);
   static const Color lightBg = Color(0xFFF8FAFC);
   static const Color lightBgCard = Color(0xFFFFFFFF);
   static const Color lightBorder = Color(0xFFE2E8F0);
@@ -56,6 +56,17 @@ class AppColors {
       Color(0xFF0F2027),
       Color(0xFF203A43),
       Color(0xFF0D1B2A),
+    ],
+  );
+
+  static const LinearGradient lightNatureGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFFF8FAFC),
+      Color(0xFFECFDF5),
+      Color(0xFFF0F9FF),
+      Color(0xFFF8FAFC),
     ],
   );
 

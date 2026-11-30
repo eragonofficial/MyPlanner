@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
+import '../../../shared/widgets/theme_switcher.dart';
 import '../widgets/telegram_otp_dialog.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -160,6 +162,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -173,6 +176,12 @@ class _AuthScreenState extends State<AuthScreen> {
             color: colorScheme.onSurface,
           ),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: Center(child: ThemeSwitcher(stacked: true)),
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/animated_aurora_background.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
+import '../../../shared/widgets/theme_switcher.dart';
 import '../controllers/planner_controller.dart';
 import '../models/note_model.dart';
 
@@ -92,96 +94,108 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allNotes = widget.controller.allNotes;
-    final yearNotes = allNotes.where((n) => n.targetDate.year == _selectedYear).toList();
-
-    final totalYearTasks = yearNotes.length;
-    final completedYearTasks = yearNotes.where((n) => n.isCompleted).length;
-    final completionRate = totalYearTasks > 0
-        ? ((completedYearTasks / totalYearTasks) * 100).toInt()
-        : 0;
-
-    final streak = _calculateStreak(allNotes);
-    final completionMap = _buildDayCompletionMap(allNotes);
-
-    final isLeap = PlannerController.isLeapYear(_selectedYear);
-    final daysInYear = PlannerController.daysInYear(_selectedYear);
-
+    LanguageManager.watchLocale(context);
     final isDesktop = Responsive.isDesktop(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
-        leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
-            ? IconButton(
-                icon: const Icon(Icons.menu_rounded, size: 26),
-                onPressed: widget.onOpenDrawer,
-              )
-            : null,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const AppBrandLogo(size: 28),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                LocaleKeys.dashboardTitle.tr(),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                  color: colorScheme.onSurface,
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (context, _) {
+        final allNotes = widget.controller.allNotes;
+        final yearNotes = allNotes.where((n) => n.targetDate.year == _selectedYear).toList();
+
+        final totalYearTasks = yearNotes.length;
+        final completedYearTasks = yearNotes.where((n) => n.isCompleted).length;
+        final completionRate = totalYearTasks > 0
+            ? ((completedYearTasks / totalYearTasks) * 100).toInt()
+            : 0;
+
+        final streak = _calculateStreak(allNotes);
+        final completionMap = _buildDayCompletionMap(allNotes);
+
+        final isLeap = PlannerController.isLeapYear(_selectedYear);
+        final daysInYear = PlannerController.daysInYear(_selectedYear);
+
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          appBar: AppBar(
+            automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
+            leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
+                ? IconButton(
+                    icon: const Icon(Icons.menu_rounded, size: 26),
+                    onPressed: widget.onOpenDrawer,
+                  )
+                : null,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppBrandLogo(size: 28),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    LocaleKeys.dashboardTitle.tr(),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: colorScheme.onSurface,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
+              ],
+            ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Center(child: ThemeSwitcher(stacked: true)),
+              ),
+            ],
+          ),
+          body: AnimatedAuroraBackground(
+            intensity: 0.85,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: Responsive.adaptivePadding(context),
+                child: ResponsiveContainer(
+                  maxWidth: Responsive.contentMaxWidth(context),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Year Selector Bar with Leap Year indicator
+                      _buildYearSelector(isLeap: isLeap, daysInYear: daysInYear),
+
+                      const SizedBox(height: 16),
+
+                      // 365/366-Day Completion Overview Card
+                      _buildOverviewCard(
+                        completed: completedYearTasks,
+                        total: totalYearTasks,
+                        percentage: completionRate,
+                        streak: streak,
+                        daysInYear: daysInYear,
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // Period Breakdown Cards (Daily, Weekly, Monthly, Yearly)
+                      _buildPeriodBreakdown(yearNotes),
+
+                      const SizedBox(height: 24),
+
+                      // 365/366-Day Activity Heatmap Grid
+                      _buildHeatmapSection(completionMap, daysInYear),
+
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
-      ),
-      body: AnimatedAuroraBackground(
-        intensity: 0.85,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: Responsive.adaptivePadding(context),
-            child: ResponsiveContainer(
-              maxWidth: Responsive.contentMaxWidth(context),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Year Selector Bar with Leap Year indicator
-                    _buildYearSelector(isLeap: isLeap, daysInYear: daysInYear),
-
-                    const SizedBox(height: 16),
-
-                    // 365/366-Day Completion Overview Card
-                    _buildOverviewCard(
-                      completed: completedYearTasks,
-                      total: totalYearTasks,
-                      percentage: completionRate,
-                      streak: streak,
-                      daysInYear: daysInYear,
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // Period Breakdown Cards (Daily, Weekly, Monthly, Yearly)
-                    _buildPeriodBreakdown(yearNotes),
-
-                    const SizedBox(height: 24),
-
-                    // 365/366-Day Activity Heatmap Grid
-                    _buildHeatmapSection(completionMap, daysInYear),
-
-                    const SizedBox(height: 32),
-                  ],
-                ),
-            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -331,14 +345,19 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                LocaleKeys.yearOverview.tr(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  LocaleKeys.yearOverview.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               // Active streak badge with living flame pulse
               PulsingBadge(
                 glowColor: AppColors.accentAmber,
@@ -524,14 +543,19 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    period.labelKey.tr(),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
+                  Expanded(
+                    child: Text(
+                      period.labelKey.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 6),
                   Text(
                     '${(animRate * 100).toInt()}%',
                     style: TextStyle(
@@ -668,21 +692,30 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                             .clamp(14.0, 22.0);
                     final double rowHeight = cellSize + 3.0;
 
+                    String shortWeekday(int dayOffsetFromMonday) {
+                      final label = DateFormat.E(locale)
+                          .format(DateTime(2024, 1, 1 + dayOffsetFromMonday))
+                          .trim();
+                      return label.isEmpty
+                          ? ''
+                          : label.substring(0, 1).toUpperCase();
+                    }
+
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Weekday indicators (Mon, Wed, Fri, Sun) aligned dynamically to cellSize
+                        // Localized Weekday indicators (Mon, Wed, Fri, Sun) aligned dynamically to cellSize
                         Padding(
                           padding: const EdgeInsets.only(top: 18, right: 6),
                           child: Column(
                             children: [
-                              _buildWeekdayLabel(context, 'M', rowHeight),
+                              _buildWeekdayLabel(context, shortWeekday(0), rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel(context, 'W', rowHeight),
+                              _buildWeekdayLabel(context, shortWeekday(2), rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel(context, 'F', rowHeight),
+                              _buildWeekdayLabel(context, shortWeekday(4), rowHeight),
                               SizedBox(height: rowHeight),
-                              _buildWeekdayLabel(context, 'S', rowHeight),
+                              _buildWeekdayLabel(context, shortWeekday(6), rowHeight),
                             ],
                           ),
                         ),

@@ -31,8 +31,9 @@ class NotificationService {
     }
 
     try {
-      // Initialize timezone database
+      // Initialize timezone database & align tz.local to device offset
       tz.initializeTimeZones();
+      _configureLocalTimezone();
 
       // Android initialization settings
       const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -68,6 +69,20 @@ class NotificationService {
     } catch (e) {
       debugPrint('NotificationService initialization failed: $e');
     }
+  }
+
+  void _configureLocalTimezone() {
+    try {
+      final now = DateTime.now();
+      final localOffsetMs = now.timeZoneOffset.inMilliseconds;
+      final nowMs = now.millisecondsSinceEpoch;
+      for (final loc in tz.timeZoneDatabase.locations.values) {
+        if (loc.timeZone(nowMs).offset == localOffsetMs) {
+          tz.setLocalLocation(loc);
+          return;
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> requestPermissions() async {
@@ -284,13 +299,11 @@ class NotificationService {
 
     String body;
     if (otherCount > 0) {
-      body = multiPlanBody != null
-          ? multiPlanBody.replaceAll('{}', firstPlan) // format with title & count
-          : 'Eslatma: "$firstPlan" va yana $otherCount ta rejangiz kutilmoqda!';
+      body = multiPlanBody ??
+          'Eslatma: "$firstPlan" va yana $otherCount ta rejangiz kutilmoqda!';
     } else {
-      body = singlePlanBody != null
-          ? singlePlanBody.replaceAll('{}', firstPlan)
-          : 'Eslatma: "$firstPlan" rejasini bajarish vaqti keldi!';
+      body = singlePlanBody ??
+          'Eslatma: "$firstPlan" rejasini bajarish vaqti keldi!';
     }
 
     final androidDetails = AndroidNotificationDetails(

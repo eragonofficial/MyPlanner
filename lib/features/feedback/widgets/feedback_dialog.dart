@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/responsive.dart';
@@ -176,9 +175,9 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               ),
-              child: const Text(
-                'OK',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              child: Text(
+                LocaleKeys.ok.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -191,7 +190,6 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final isAuthenticated = SupabaseService.isAuthenticated;
 
     final dialogBg = colorScheme.surface;
@@ -336,7 +334,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                       hintText: LocaleKeys.feedbackEmailHint.tr(),
                       hintStyle: TextStyle(
                         fontSize: 13,
-                        color: isDark ? AppColors.textMuted : AppColors.textOnLightMuted,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                       prefixIcon: Icon(
                         Icons.alternate_email_rounded,
@@ -450,7 +448,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                               isActive ? Icons.star_rounded : Icons.star_outline_rounded,
                               color: isActive
                                   ? const Color(0xFFFBBF24)
-                                  : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
+                                  : colorScheme.outline,
                               size: 26,
                             ),
                           ),
@@ -482,7 +480,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     hintText: LocaleKeys.feedbackMessageHint.tr(),
                     hintStyle: TextStyle(
                       fontSize: 12,
-                      color: isDark ? AppColors.textMuted : AppColors.textOnLightMuted,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(

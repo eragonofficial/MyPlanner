@@ -160,11 +160,10 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
   }
 
   Future<void> _confirmDeleteAccount() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dialogBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? AppColors.textPrimary : AppColors.textOnLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final dialogBg = colorScheme.surface;
+    final textPrimary = colorScheme.onSurface;
+    final textSecondary = colorScheme.onSurfaceVariant;
 
     final confirmed = await showDialog<bool>(
       context: context,

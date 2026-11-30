@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/language_manager.dart';
 import '../../core/localization/locale_keys.dart';
 import '../../core/services/local_storage_service.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/utils/responsive.dart';
 import '../../shared/widgets/animated_aurora_background.dart';
 import '../../shared/widgets/app_brand_logo.dart';
+import '../../shared/widgets/theme_switcher.dart';
 import '../auth/screens/auth_screen.dart';
 import '../auth/widgets/telegram_otp_dialog.dart';
 import 'models/user_profile_model.dart';
@@ -609,6 +611,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final isLoggedIn = SupabaseService.isAuthenticated;
     final isDesktop = Responsive.isDesktop(context);
     final theme = Theme.of(context);
@@ -661,6 +664,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Center(child: ThemeSwitcher(stacked: true)),
+            ),
+          ],
         ),
         body: AnimatedAuroraBackground(
           intensity: 0.75,
@@ -804,141 +813,161 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.stretch,
                                         children: [
                                           // Card Header: Avatar, Name, ID Badge, and Edit Toggle
-                                          Wrap(
-                                            spacing: 12,
-                                            runSpacing: 12,
-                                            alignment: WrapAlignment.spaceBetween,
-                                            crossAxisAlignment: WrapCrossAlignment.center,
-                                            children: [
-                                              Row(
-                                                mainAxisSize: MainAxisSize.min,
+                                          LayoutBuilder(
+                                            builder: (context, headerConstraints) {
+                                              final maxNameWidth =
+                                                  (headerConstraints.maxWidth - 76)
+                                                      .clamp(120.0, 320.0);
+                                              return Wrap(
+                                                spacing: 12,
+                                                runSpacing: 12,
+                                                alignment: WrapAlignment.spaceBetween,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
                                                 children: [
-                                                  _buildAvatar(context, initials),
-                                                  const SizedBox(width: 14),
-                                                  ConstrainedBox(
-                                                    constraints: const BoxConstraints(
-                                                      maxWidth: 260,
-                                                    ),
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment.start,
-                                                      children: [
-                                                        Text(
-                                                          displayName,
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow.ellipsis,
-                                                          style: TextStyle(
-                                                            fontSize: 18,
-                                                            fontWeight: FontWeight.bold,
-                                                            color: colorScheme.onSurface,
-                                                          ),
+                                                  Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      _buildAvatar(context, initials),
+                                                      const SizedBox(width: 14),
+                                                      ConstrainedBox(
+                                                        constraints: BoxConstraints(
+                                                          maxWidth: maxNameWidth,
                                                         ),
-                                                        const SizedBox(height: 5),
-                                                        InkWell(
-                                                          onTap: () =>
-                                                              _copyCustomId(customId),
-                                                          borderRadius:
-                                                              BorderRadius.circular(8),
-                                                          child: Container(
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                              horizontal: 8,
-                                                              vertical: 3,
-                                                            ),
-                                                            decoration: BoxDecoration(
-                                                              color: colorScheme.primary
-                                                                  .withValues(alpha: 0.12),
-                                                              borderRadius:
-                                                                  BorderRadius.circular(8),
-                                                              border: Border.all(
-                                                                color: colorScheme.primary
-                                                                    .withValues(alpha: 0.35),
+                                                        child: Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment.start,
+                                                          children: [
+                                                            Text(
+                                                              displayName,
+                                                              maxLines: 1,
+                                                              overflow:
+                                                                  TextOverflow.ellipsis,
+                                                              style: TextStyle(
+                                                                fontSize: 18,
+                                                                fontWeight: FontWeight.bold,
+                                                                color:
+                                                                    colorScheme.onSurface,
                                                               ),
                                                             ),
-                                                            child: Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize.min,
-                                                              children: [
-                                                                Icon(
-                                                                  Icons.badge_outlined,
-                                                                  size: 13,
-                                                                  color:
-                                                                      colorScheme.primary,
+                                                            const SizedBox(height: 5),
+                                                            InkWell(
+                                                              onTap: () =>
+                                                                  _copyCustomId(customId),
+                                                              borderRadius:
+                                                                  BorderRadius.circular(8),
+                                                              child: Container(
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 3,
                                                                 ),
-                                                                const SizedBox(width: 5),
-                                                                Flexible(
-                                                                  child: Text(
-                                                                    customId,
-                                                                    overflow: TextOverflow
-                                                                        .ellipsis,
-                                                                    style: TextStyle(
-                                                                      fontSize: 12,
-                                                                      fontWeight:
-                                                                          FontWeight.bold,
+                                                                decoration: BoxDecoration(
+                                                                  color: colorScheme.primary
+                                                                      .withValues(
+                                                                          alpha: 0.12),
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                          8),
+                                                                  border: Border.all(
+                                                                    color: colorScheme
+                                                                        .primary
+                                                                        .withValues(
+                                                                            alpha: 0.35),
+                                                                  ),
+                                                                ),
+                                                                child: Row(
+                                                                  mainAxisSize:
+                                                                      MainAxisSize.min,
+                                                                  children: [
+                                                                    Icon(
+                                                                      Icons.badge_outlined,
+                                                                      size: 13,
                                                                       color: colorScheme
                                                                           .primary,
                                                                     ),
-                                                                  ),
+                                                                    const SizedBox(
+                                                                        width: 5),
+                                                                    Flexible(
+                                                                      child: Text(
+                                                                        customId,
+                                                                        overflow:
+                                                                            TextOverflow
+                                                                                .ellipsis,
+                                                                        style: TextStyle(
+                                                                          fontSize: 12,
+                                                                          fontWeight:
+                                                                              FontWeight
+                                                                                  .bold,
+                                                                          color: colorScheme
+                                                                              .primary,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    const SizedBox(
+                                                                        width: 5),
+                                                                    Icon(
+                                                                      Icons.copy_rounded,
+                                                                      size: 12,
+                                                                      color: colorScheme
+                                                                          .primary,
+                                                                    ),
+                                                                  ],
                                                                 ),
-                                                                const SizedBox(width: 5),
-                                                                Icon(
-                                                                  Icons.copy_rounded,
-                                                                  size: 12,
-                                                                  color:
-                                                                      colorScheme.primary,
-                                                                ),
-                                                              ],
+                                                              ),
                                                             ),
-                                                          ),
+                                                          ],
                                                         ),
-                                                      ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  // Top-Right "Tahrirlash / Edit Profile" Toggle
+                                                  OutlinedButton.icon(
+                                                    onPressed: isBusy
+                                                        ? null
+                                                        : (_isEditing
+                                                            ? _cancelEditMode
+                                                            : _enterEditMode),
+                                                    icon: Icon(
+                                                      _isEditing
+                                                          ? Icons.close_rounded
+                                                          : Icons.edit_outlined,
+                                                      size: 16,
+                                                    ),
+                                                    label: Text(
+                                                      _isEditing
+                                                          ? LocaleKeys.cancel.tr()
+                                                          : LocaleKeys.profileEditBtn
+                                                              .tr(),
+                                                      style: const TextStyle(
+                                                        fontSize: 13,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    style: OutlinedButton.styleFrom(
+                                                      foregroundColor: _isEditing
+                                                          ? colorScheme.onSurfaceVariant
+                                                          : colorScheme.primary,
+                                                      side: BorderSide(
+                                                        color: _isEditing
+                                                            ? colorScheme.outlineVariant
+                                                            : colorScheme.primary
+                                                                .withValues(alpha: 0.55),
+                                                      ),
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                        horizontal: 14,
+                                                        vertical: 10,
+                                                      ),
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(12),
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
-                                              ),
-                                              // Top-Right "Tahrirlash / Edit Profile" Toggle
-                                              OutlinedButton.icon(
-                                                onPressed: isBusy
-                                                    ? null
-                                                    : (_isEditing
-                                                        ? _cancelEditMode
-                                                        : _enterEditMode),
-                                                icon: Icon(
-                                                  _isEditing
-                                                      ? Icons.close_rounded
-                                                      : Icons.edit_outlined,
-                                                  size: 16,
-                                                ),
-                                                label: Text(
-                                                  _isEditing
-                                                      ? LocaleKeys.cancel.tr()
-                                                      : LocaleKeys.profileEditBtn.tr(),
-                                                  style: const TextStyle(
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                                style: OutlinedButton.styleFrom(
-                                                  foregroundColor: _isEditing
-                                                      ? colorScheme.onSurfaceVariant
-                                                      : colorScheme.primary,
-                                                  side: BorderSide(
-                                                    color: _isEditing
-                                                        ? colorScheme.outlineVariant
-                                                        : colorScheme.primary
-                                                            .withValues(alpha: 0.55),
-                                                  ),
-                                                  padding: const EdgeInsets.symmetric(
-                                                    horizontal: 14,
-                                                    vertical: 10,
-                                                  ),
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(12),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                              );
+                                            },
                                           ),
 
                                           if (_errorMessage != null) ...[

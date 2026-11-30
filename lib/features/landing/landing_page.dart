@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
 import 'widgets/aurora_particle_background.dart';
@@ -72,6 +73,7 @@ class _LandingPageState extends State<LandingPage>
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final isDesktop = Responsive.isDesktop(context);
     final theme = Theme.of(context);
 
@@ -226,17 +228,19 @@ class _LandingPageState extends State<LandingPage>
                 ),
               SizedBox(width: isVeryNarrow ? 4 : 8),
 
-              // 3-Way Theme Switcher (System / Light / Dark)
-              const ThemeSwitcher(compact: true),
-
-              SizedBox(width: isVeryNarrow ? 5 : 8),
-
-              // Language Selector Dropdown Button
+              // Language Selector shifted left beside Theme Switcher
               LanguageDropdownButton(
+                compact: screenWidth < 380,
+                showChevron: screenWidth >= 440,
                 padding: isVeryNarrow
-                    ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+                    ? const EdgeInsets.symmetric(horizontal: 7, vertical: 6)
                     : null,
               ),
+
+              SizedBox(width: isVeryNarrow ? 4 : 8),
+
+              // Vertically stacked 3-Mode Theme Switcher (Auto / Light / Dark)
+              const ThemeSwitcher(stacked: true),
 
               SizedBox(width: isVeryNarrow ? 5 : 10),
 
@@ -324,14 +328,14 @@ class _LandingPageState extends State<LandingPage>
             shaderCallback: (bounds) => LinearGradient(
               colors: isDark
                   ? [
-                      AppColors.textPrimary,
+                      colorScheme.onSurface,
                       Colors.white,
-                      AppColors.primaryCyan.withValues(alpha: 0.9),
+                      colorScheme.primary.withValues(alpha: 0.9),
                     ]
                   : [
-                      AppColors.textOnLight,
-                      const Color(0xFF1E293B),
-                      AppColors.primaryBlueLight,
+                      colorScheme.onSurface,
+                      colorScheme.primary,
+                      colorScheme.secondary,
                     ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -435,8 +439,8 @@ class _LandingPageState extends State<LandingPage>
       padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final useTwoCols = MediaQuery.sizeOf(context).width >= 600;
-          if (!useTwoCols) {
+          final cols = Responsive.featureColumnsForWidth(constraints.maxWidth);
+          if (cols == 1) {
             return Column(
               children: features
                   .map((f) => Padding(
@@ -447,16 +451,20 @@ class _LandingPageState extends State<LandingPage>
             );
           }
 
-          final cardWidth = (constraints.maxWidth - 22) / 2;
+          const spacing = 22.0;
+          final cardWidth =
+              (constraints.maxWidth - (spacing * (cols - 1))) / cols;
           return Wrap(
-            spacing: 22,
-            runSpacing: 22,
+            spacing: spacing,
+            runSpacing: spacing,
             children: features
                 .map(
                   (f) => SizedBox(
                     width: cardWidth,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 196),
+                      constraints: BoxConstraints(
+                        minHeight: cols == 4 ? 228 : 196,
+                      ),
                       child: _buildFeatureCard(context, f),
                     ),
                   ),
@@ -568,8 +576,8 @@ class _LandingPageState extends State<LandingPage>
             onPressed: widget.onSignInPressed,
             label: LocaleKeys.landingStartFreeCta.tr(),
             icon: Icons.rocket_launch_rounded,
-            primaryColor: AppColors.primaryCyan,
-            textColor: Colors.black,
+            primaryColor: colorScheme.primary,
+            textColor: colorScheme.onPrimary,
             fontSize: 16,
           ),
         ],
@@ -619,7 +627,10 @@ class _LandingPageState extends State<LandingPage>
               foregroundColor: colorScheme.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              LocaleKeys.ok.tr(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
