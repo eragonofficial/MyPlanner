@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/local_storage_service.dart';
 import '../../../core/services/supabase_service.dart';
+import '../../../core/utils/responsive.dart';
 import '../../auth/widgets/telegram_otp_dialog.dart';
 import '../models/user_profile_model.dart';
 
@@ -169,17 +170,21 @@ class _ProfileSettingsDialogState extends State<ProfileSettingsDialog> {
     final tgUsername = _profile?.telegramUsername;
     final tgId = _profile?.telegramId ?? SupabaseService.currentUserTelegramId;
 
+    final innerPadding = MediaQuery.sizeOf(context).width < 360 ? 18.0 : 24.0;
+
     return Dialog(
       backgroundColor: dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: dialogBorder, width: 1.2),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: const BoxConstraints(
+          maxWidth: Responsive.modalMaxContentWidth,
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(innerPadding),
           child: _isLoading
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 48),

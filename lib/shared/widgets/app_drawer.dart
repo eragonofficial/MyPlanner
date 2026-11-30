@@ -18,6 +18,7 @@ import '../../features/profile/widgets/profile_settings_dialog.dart';
 enum MainModule {
   planner,
   pomodoro,
+  dashboard,
 }
 
 class AppDrawer extends StatelessWidget {
@@ -35,6 +36,7 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback? onSyncNow;
   final VoidCallback? onOpenDashboard;
   final LocalStorageService? localStorage;
+  final bool isPermanentSidebar;
 
   const AppDrawer({
     super.key,
@@ -52,10 +54,17 @@ class AppDrawer extends StatelessWidget {
     this.onSyncNow,
     this.onOpenDashboard,
     this.localStorage,
+    this.isPermanentSidebar = false,
   });
 
+  void _closeDrawerIfTemporary(BuildContext context) {
+    if (!isPermanentSidebar) {
+      Navigator.of(context).pop();
+    }
+  }
+
   void _openAuthScreen(BuildContext context) async {
-    Navigator.of(context).pop(); // Close drawer
+    _closeDrawerIfTemporary(context);
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AuthScreen(onAuthSuccess: onAuthChanged),
@@ -84,7 +93,7 @@ class AppDrawer extends StatelessWidget {
           ElevatedButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              Navigator.of(context).pop(); // Close drawer
+              _closeDrawerIfTemporary(context);
               onSignOut?.call();
               await SupabaseService.signOut();
               onAuthChanged?.call();
@@ -105,26 +114,31 @@ class AppDrawer extends StatelessWidget {
     final isLoggedIn = SupabaseService.isAuthenticated;
     final displayName = SupabaseService.currentUserDisplayName;
 
-    return Drawer(
-      backgroundColor: AppColors.darkBgSecondary,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // Header with Account / Sync info
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-              decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
-                ),
+    final drawerContent = SafeArea(
+      child: Column(
+        children: [
+          // Header with Account / Sync info
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      if (isLoggedIn) {
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    if (isLoggedIn) {
+                      if (isPermanentSidebar) {
+                        ProfileSettingsDialog.show(
+                          context,
+                          localStorage: localStorage,
+                          onProfileUpdated: onAuthChanged,
+                        );
+                      } else {
                         final rootCtx = Navigator.of(context).context;
                         Navigator.of(context).pop();
                         ProfileSettingsDialog.show(
@@ -132,10 +146,11 @@ class AppDrawer extends StatelessWidget {
                           localStorage: localStorage,
                           onProfileUpdated: onAuthChanged,
                         );
-                      } else {
-                        _openAuthScreen(context);
                       }
-                    },
+                    } else {
+                      _openAuthScreen(context);
+                    }
+                  },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                       child: Row(
@@ -216,7 +231,7 @@ class AppDrawer extends StatelessWidget {
                           const SizedBox(width: 8),
                           ElevatedButton.icon(
                             onPressed: () {
-                              Navigator.of(context).pop();
+                              _closeDrawerIfTemporary(context);
                               onSyncNow!();
                             },
                             icon: const Icon(Icons.sync_rounded, size: 15),
@@ -284,26 +299,25 @@ class AppDrawer extends StatelessWidget {
                       badgeColor: AppColors.primaryGreen,
                       onTap: () {
                         onSelectModule(MainModule.pomodoro);
-                        Navigator.of(context).pop();
+                        _closeDrawerIfTemporary(context);
                       },
                     ),
                   ),
 
                   // Analytics Dashboard
-                  if (onOpenDashboard != null)
-                    _staggerItem(
-                      2,
-                      _buildNavItem(
-                        context: context,
-                        icon: Icons.insights_rounded,
-                        title: LocaleKeys.analytics.tr(),
-                        isSelected: false,
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          onOpenDashboard!();
-                        },
-                      ),
+                  _staggerItem(
+                    2,
+                    _buildNavItem(
+                      context: context,
+                      icon: Icons.insights_rounded,
+                      title: LocaleKeys.analytics.tr(),
+                      isSelected: currentModule == MainModule.dashboard,
+                      onTap: () {
+                        onSelectModule(MainModule.dashboard);
+                        _closeDrawerIfTemporary(context);
+                      },
                     ),
+                  ),
 
                   // Daily Reminder Settings Button
                   _staggerItem(3, _buildDailyReminderTile(context)),
@@ -317,8 +331,13 @@ class AppDrawer extends StatelessWidget {
                       title: LocaleKeys.feedbackTitle.tr(),
                       isSelected: false,
                       onTap: () {
-                        Navigator.of(context).pop();
-                        FeedbackDialog.show(context);
+                        if (isPermanentSidebar) {
+                          FeedbackDialog.show(context);
+                        } else {
+                          final rootCtx = Navigator.of(context).context;
+                          Navigator.of(context).pop();
+                          FeedbackDialog.show(rootCtx);
+                        }
                       },
                     ),
                   ),
@@ -375,11 +394,16 @@ class AppDrawer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    LocaleKeys.navAppVersion.tr(),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  Flexible(
+                    child: Text(
+                      LocaleKeys.navAppVersion.tr(),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       PulsingBadge(
                         glowColor: isCloudOnline
@@ -410,7 +434,24 @@ class AppDrawer extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      );
+
+    if (isPermanentSidebar) {
+      return Container(
+        width: 280,
+        decoration: const BoxDecoration(
+          color: AppColors.darkBgSecondary,
+          border: Border(
+            right: BorderSide(color: AppColors.glassBorder, width: 0.8),
+          ),
+        ),
+        child: drawerContent,
+      );
+    }
+
+    return Drawer(
+      backgroundColor: AppColors.darkBgSecondary,
+      child: drawerContent,
     );
   }
 
@@ -442,10 +483,18 @@ class AppDrawer extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       child: BouncyButton(
         onTap: () async {
-          Navigator.of(context).pop(); // close drawer
-          final storageService = storage ?? await LocalStorageService.create();
-          if (context.mounted) {
-            DailyReminderSettingsSheet.show(context, storageService);
+          if (isPermanentSidebar) {
+            final storageService = storage ?? await LocalStorageService.create();
+            if (context.mounted) {
+              DailyReminderSettingsSheet.show(context, storageService);
+            }
+          } else {
+            final rootCtx = Navigator.of(context).context;
+            Navigator.of(context).pop();
+            final storageService = storage ?? await LocalStorageService.create();
+            if (rootCtx.mounted) {
+              DailyReminderSettingsSheet.show(rootCtx, storageService);
+            }
           }
         },
         child: ListTile(
@@ -568,7 +617,7 @@ class AppDrawer extends StatelessWidget {
               onTap: () {
                 onSelectModule(MainModule.planner);
                 onSelectPeriod(null); // Show all plans overview
-                Navigator.of(context).pop();
+                _closeDrawerIfTemporary(context);
               },
             ),
 
@@ -588,7 +637,7 @@ class AppDrawer extends StatelessWidget {
                 onTap: () {
                   onSelectModule(MainModule.planner);
                   onSelectPeriod(period);
-                  Navigator.of(context).pop();
+                  _closeDrawerIfTemporary(context);
                 },
               );
             }),
@@ -788,6 +837,8 @@ class AppDrawer extends StatelessWidget {
             ),
             title: Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,

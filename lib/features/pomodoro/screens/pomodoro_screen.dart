@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
 import '../../../shared/widgets/animated_aurora_background.dart';
 import '../../../shared/widgets/bouncy_button.dart';
@@ -109,6 +110,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
       builder: (context, _) {
         final currentSession = (controller.completedSessions + 1)
             .clamp(1, controller.targetSessions);
+        final size = MediaQuery.sizeOf(context);
+        final isDesktop = Responsive.isDesktop(context);
+        final isCompactHeight = size.height < 680;
+        final isVeryNarrow = size.width < 360;
 
         return Scaffold(
           backgroundColor: AppColors.darkBg,
@@ -119,306 +124,326 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 gradient: AppColors.darkNatureGradient,
               ),
               child: SafeArea(
-              child: Column(
-                children: [
-                  // Top App Bar with Drawer button, Title, and Language Dropdown
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1080),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: Row(
-                          children: [
+                child: Column(
+                  children: [
+                    // Top App Bar with Drawer button, Title, and Language Dropdown
+                    ResponsiveContainer(
+                      maxWidth: Responsive.contentMaxWidth(context),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isVeryNarrow ? 10 : 16,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          if (!isDesktop)
                             IconButton(
                               icon: const Icon(Icons.menu_rounded, size: 26),
                               onPressed: widget.onOpenDrawer,
                             ),
-                            const AppBrandLogo(size: 30),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    LocaleKeys.pomodoroTitle.tr(),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  Text(
-                                    LocaleKeys.pomodoroSubtitle.tr(),
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // Language Selector Dropdown on Pomodoro Screen Top Bar
-                            const LanguageDropdownButton(),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: Column(
-                            children: [
-                          const SizedBox(height: 12),
-
-                          // Mode Toggles (25+5 vs 50+10) & Session Selector
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Row(
+                          AppBrandLogo(size: isVeryNarrow ? 26 : 30),
+                          SizedBox(width: isVeryNarrow ? 8 : 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Mode Toggle Pills
-                                Expanded(
-                                  flex: 5,
-                                  child: GlassCard(
-                                    padding: const EdgeInsets.all(4),
-                                    borderRadius: 14,
-                                    child: Row(
-                                      children: PomodoroTimerMode.values.map((mode) {
-                                        final isSelected = controller.mode == mode;
-                                        return Expanded(
-                                          child: BouncyButton(
-                                            onTap: () => controller.setMode(mode),
-                                            child: AnimatedContainer(
-                                              duration: const Duration(milliseconds: 200),
-                                              padding: const EdgeInsets.symmetric(vertical: 8),
-                                              decoration: BoxDecoration(
-                                                color: isSelected
-                                                    ? AppColors.glassSurfaceLight
-                                                    : Colors.transparent,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: isSelected
-                                                    ? Border.all(
-                                                        color: AppColors.primaryGreen.withValues(alpha: 0.5),
-                                                        width: 1,
-                                                      )
-                                                    : null,
-                                              ),
-                                              child: Text(
-                                                mode.labelKey.tr(),
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: isSelected
-                                                      ? FontWeight.bold
-                                                      : FontWeight.w500,
-                                                  color: isSelected
-                                                      ? AppColors.primaryGreen
-                                                      : AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ),
+                                Text(
+                                  LocaleKeys.pomodoroTitle.tr(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: isVeryNarrow ? 16 : 18,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                // Sessions Goal Selector
-                                Expanded(
-                                  flex: 6,
-                                  child: GlassCard(
-                                    padding: const EdgeInsets.all(4),
-                                    borderRadius: 14,
-                                    child: Row(
-                                      children: [1, 2, 3, 4].map((count) {
-                                        final isSelected = controller.targetSessions == count;
-                                        return Expanded(
-                                          child: BouncyButton(
-                                            onTap: () => controller.setTargetSessions(count),
-                                            child: AnimatedContainer(
-                                              duration: const Duration(milliseconds: 200),
-                                              padding: const EdgeInsets.symmetric(vertical: 8),
-                                              decoration: BoxDecoration(
-                                                color: isSelected
-                                                    ? AppColors.primaryGreen.withValues(alpha: 0.2)
-                                                    : Colors.transparent,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: isSelected
-                                                    ? Border.all(
-                                                        color: AppColors.primaryGreen,
-                                                        width: 1,
-                                                      )
-                                                    : null,
-                                              ),
-                                              child: Text(
-                                                '${count}S',
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: isSelected
-                                                      ? FontWeight.bold
-                                                      : FontWeight.w500,
-                                                  color: isSelected
-                                                      ? AppColors.primaryGreen
-                                                      : AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ),
+                                Text(
+                                  LocaleKeys.pomodoroSubtitle.tr(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          // Language Selector Dropdown on Pomodoro Screen Top Bar
+                          const LanguageDropdownButton(),
+                        ],
+                      ),
+                    ),
 
-                          const SizedBox(height: 18),
-
-                          // Session Progress Visual Dots
-                          SessionDots(
-                            targetSessions: controller.targetSessions,
-                            completedSessions: controller.completedSessions,
-                            isRunning: controller.isRunning,
-                            activeColor: controller.phase.color,
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: ResponsiveContainer(
+                          maxWidth: 820,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isDesktop ? 24 : 0,
                           ),
+                          child: Column(
+                            children: [
+                              SizedBox(height: isCompactHeight ? 6 : 12),
 
-                          const SizedBox(height: 24),
-
-                          // Large Countdown Timer Display
-                          TimerDisplay(
-                            formattedTime: controller.formattedTime,
-                            progress: controller.progress,
-                            phase: controller.phase,
-                            currentSession: currentSession,
-                            totalSessions: controller.targetSessions,
-                            isRunning: controller.isRunning && !controller.isPaused,
-                          ),
-
-                          const SizedBox(height: 32),
-
-                          // Action Buttons: Play, Pause, Reset
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // Reset Button
-                                BouncyButton(
-                                  onTap: controller.reset,
-                                  child: IconButton.filledTonal(
-                                    onPressed: controller.reset,
-                                    iconSize: 26,
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: AppColors.glassSurface,
-                                      foregroundColor: AppColors.textSecondary,
-                                      padding: const EdgeInsets.all(16),
-                                    ),
-                                    icon: const Icon(Icons.refresh_rounded),
-                                  ),
+                              // Mode Toggles (25+5 vs 50+10) & Session Selector
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isVeryNarrow ? 12 : 16,
                                 ),
-                                const SizedBox(width: 24),
-
-                                // Main Play / Pause Button with living pulse
-                                BouncyButton(
-                                  onTap: () {
-                                    if (!controller.isRunning) {
-                                      controller.start();
-                                    } else if (controller.isPaused) {
-                                      controller.resume();
-                                    } else {
-                                      controller.pause();
-                                    }
-                                  },
-                                  child: PulsingBadge(
-                                    glowColor: controller.phase.color,
-                                    maxScale: 1.05,
-                                    animate: controller.isRunning && !controller.isPaused,
-                                    duration: const Duration(milliseconds: 2000),
-                                    child: Container(
-                                      width: 76,
-                                      height: 76,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: controller.phase == PomodoroPhase.focus
-                                            ? AppColors.focusGradient
-                                            : AppColors.breakGradient,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: controller.phase.color.withValues(alpha: 0.45),
-                                            blurRadius: 20,
-                                            spreadRadius: 2,
+                                child: isVeryNarrow
+                                    ? Column(
+                                        children: [
+                                          _buildModeSelector(controller),
+                                          const SizedBox(height: 8),
+                                          _buildSessionSelector(controller),
+                                        ],
+                                      )
+                                    : Row(
+                                        children: [
+                                          Expanded(
+                                            flex: 5,
+                                            child: _buildModeSelector(controller),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            flex: 6,
+                                            child: _buildSessionSelector(controller),
                                           ),
                                         ],
                                       ),
-                                      child: Icon(
-                                        controller.isRunning && !controller.isPaused
-                                            ? Icons.pause_rounded
-                                            : Icons.play_arrow_rounded,
-                                        size: 40,
-                                        color: Colors.white,
+                              ),
+
+                              SizedBox(height: isCompactHeight ? 10 : 18),
+
+                              // Session Progress Visual Dots
+                              SessionDots(
+                                targetSessions: controller.targetSessions,
+                                completedSessions: controller.completedSessions,
+                                isRunning: controller.isRunning,
+                                activeColor: controller.phase.color,
+                              ),
+
+                              SizedBox(height: isCompactHeight ? 12 : 24),
+
+                              // Large Countdown Timer Display
+                              TimerDisplay(
+                                formattedTime: controller.formattedTime,
+                                progress: controller.progress,
+                                phase: controller.phase,
+                                currentSession: currentSession,
+                                totalSessions: controller.targetSessions,
+                                isRunning: controller.isRunning && !controller.isPaused,
+                              ),
+
+                              SizedBox(height: isCompactHeight ? 16 : 32),
+
+                              // Action Buttons: Play, Pause, Reset
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 24),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // Reset Button
+                                    BouncyButton(
+                                      onTap: controller.reset,
+                                      child: IconButton.filledTonal(
+                                        onPressed: controller.reset,
+                                        iconSize: isCompactHeight ? 22 : 26,
+                                        style: IconButton.styleFrom(
+                                          backgroundColor: AppColors.glassSurface,
+                                          foregroundColor: AppColors.textSecondary,
+                                          padding: EdgeInsets.all(isCompactHeight ? 12 : 16),
+                                        ),
+                                        icon: const Icon(Icons.refresh_rounded),
                                       ),
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: 24),
+                                    SizedBox(width: isVeryNarrow ? 16 : 24),
 
-                                // Skip / Next session button
-                                BouncyButton(
-                                  onTap: controller.isRunning
-                                      ? () => controller.reset()
-                                      : null,
-                                  child: IconButton.filledTonal(
-                                    onPressed: controller.isRunning
-                                        ? () => controller.reset()
-                                        : null,
-                                    iconSize: 26,
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: AppColors.glassSurface,
-                                      foregroundColor: AppColors.textSecondary,
-                                      padding: const EdgeInsets.all(16),
+                                    // Main Play / Pause Button with living pulse
+                                    BouncyButton(
+                                      onTap: () {
+                                        if (!controller.isRunning) {
+                                          controller.start();
+                                        } else if (controller.isPaused) {
+                                          controller.resume();
+                                        } else {
+                                          controller.pause();
+                                        }
+                                      },
+                                      child: PulsingBadge(
+                                        glowColor: controller.phase.color,
+                                        maxScale: 1.05,
+                                        animate: controller.isRunning && !controller.isPaused,
+                                        duration: const Duration(milliseconds: 2000),
+                                        child: Container(
+                                          width: isCompactHeight ? 64 : 76,
+                                          height: isCompactHeight ? 64 : 76,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: controller.phase == PomodoroPhase.focus
+                                                ? AppColors.focusGradient
+                                                : AppColors.breakGradient,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: controller.phase.color.withValues(alpha: 0.45),
+                                                blurRadius: 20,
+                                                spreadRadius: 2,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Icon(
+                                            controller.isRunning && !controller.isPaused
+                                                ? Icons.pause_rounded
+                                                : Icons.play_arrow_rounded,
+                                            size: isCompactHeight ? 34 : 40,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                    icon: const Icon(Icons.skip_next_rounded),
-                                  ),
+                                    SizedBox(width: isVeryNarrow ? 16 : 24),
+
+                                    // Skip / Next session button
+                                    BouncyButton(
+                                      onTap: controller.isRunning
+                                          ? () => controller.reset()
+                                          : null,
+                                      child: IconButton.filledTonal(
+                                        onPressed: controller.isRunning
+                                            ? () => controller.reset()
+                                            : null,
+                                        iconSize: isCompactHeight ? 22 : 26,
+                                        style: IconButton.styleFrom(
+                                          backgroundColor: AppColors.glassSurface,
+                                          foregroundColor: AppColors.textSecondary,
+                                          padding: EdgeInsets.all(isCompactHeight ? 12 : 16),
+                                        ),
+                                        icon: const Icon(Icons.skip_next_rounded),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
 
-                          const SizedBox(height: 24),
+                              SizedBox(height: isCompactHeight ? 14 : 24),
 
-                          // Bottom Ambient Nature Sound Bar
-                          AmbientSoundBar(
-                            activeSounds: controller.activeSounds,
-                            onToggleSound: controller.toggleAmbientSound,
-                            onClearAllSounds: controller.clearAllSounds,
-                            volume: controller.volume,
-                            onVolumeChanged: controller.setVolume,
-                            isPaused: controller.isPaused,
-                            isSoundBuffering: controller.isSoundBuffering,
-                          ),
+                              // Bottom Ambient Nature Sound Bar
+                              AmbientSoundBar(
+                                activeSounds: controller.activeSounds,
+                                onToggleSound: controller.toggleAmbientSound,
+                                onClearAllSounds: controller.clearAllSounds,
+                                volume: controller.volume,
+                                onVolumeChanged: controller.setVolume,
+                                isPaused: controller.isPaused,
+                                isSoundBuffering: controller.isSoundBuffering,
+                              ),
 
-                          const SizedBox(height: 16),
+                              const SizedBox(height: 16),
                             ],
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    );
+  }
+
+  Widget _buildModeSelector(PomodoroController controller) {
+    return GlassCard(
+      padding: const EdgeInsets.all(4),
+      borderRadius: 14,
+      child: Row(
+        children: PomodoroTimerMode.values.map((mode) {
+          final isSelected = controller.mode == mode;
+          return Expanded(
+            child: BouncyButton(
+              onTap: () => controller.setMode(mode),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.glassSurfaceLight
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  border: isSelected
+                      ? Border.all(
+                          color: AppColors.primaryGreen.withValues(alpha: 0.5),
+                          width: 1,
+                        )
+                      : null,
+                ),
+                child: Text(
+                  mode.labelKey.tr(),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected
+                        ? AppColors.primaryGreen
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildSessionSelector(PomodoroController controller) {
+    return GlassCard(
+      padding: const EdgeInsets.all(4),
+      borderRadius: 14,
+      child: Row(
+        children: [1, 2, 3, 4].map((count) {
+          final isSelected = controller.targetSessions == count;
+          return Expanded(
+            child: BouncyButton(
+              onTap: () => controller.setTargetSessions(count),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primaryGreen.withValues(alpha: 0.2)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  border: isSelected
+                      ? Border.all(
+                          color: AppColors.primaryGreen,
+                          width: 1,
+                        )
+                      : null,
+                ),
+                child: Text(
+                  '${count}S',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected
+                        ? AppColors.primaryGreen
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

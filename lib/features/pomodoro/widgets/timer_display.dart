@@ -74,6 +74,11 @@ class _TimerDisplayState extends State<TimerDisplay>
   @override
   Widget build(BuildContext context) {
     final themeColor = widget.phase.color;
+    final size = MediaQuery.sizeOf(context);
+    final double ringSize = (size.height < 680 || size.width < 360)
+        ? 184.0
+        : (size.width >= 1024 ? 256.0 : 224.0);
+    final double timeFontSize = ringSize * 0.21;
 
     return Center(
       child: AnimatedBuilder(
@@ -92,8 +97,8 @@ class _TimerDisplayState extends State<TimerDisplay>
                 Transform.scale(
                   scale: 1.0 + (0.12 * pulseVal),
                   child: Container(
-                    width: 254,
-                    height: 254,
+                    width: ringSize + 14,
+                    height: ringSize + 14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -111,8 +116,8 @@ class _TimerDisplayState extends State<TimerDisplay>
                 Transform.scale(
                   scale: _scaleAnimation.value,
                   child: Container(
-                    width: 246,
-                    height: 246,
+                    width: ringSize + 6,
+                    height: ringSize + 6,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -127,8 +132,8 @@ class _TimerDisplayState extends State<TimerDisplay>
 
               // Outer Dynamic Glow
               Container(
-                width: 250,
-                height: 250,
+                width: ringSize + 10,
+                height: ringSize + 10,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -143,8 +148,8 @@ class _TimerDisplayState extends State<TimerDisplay>
 
               // Background Track
               SizedBox(
-                width: 240,
-                height: 240,
+                width: ringSize,
+                height: ringSize,
                 child: CircularProgressIndicator(
                   value: 1.0,
                   strokeWidth: 8,
@@ -156,8 +161,8 @@ class _TimerDisplayState extends State<TimerDisplay>
 
               // Active Animated Progress Ring
               SizedBox(
-                width: 240,
-                height: 240,
+                width: ringSize,
+                height: ringSize,
                 child: TweenAnimationBuilder<double>(
                   duration: const Duration(milliseconds: 400),
                   tween: Tween<double>(begin: 0.0, end: widget.progress),
@@ -209,20 +214,20 @@ class _TimerDisplayState extends State<TimerDisplay>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: ringSize < 200 ? 8 : 12),
 
                   // Large Countdown Time
                   Text(
                     widget.formattedTime,
-                    style: const TextStyle(
-                      fontSize: 52,
+                    style: TextStyle(
+                      fontSize: timeFontSize,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 2,
                       color: AppColors.textPrimary,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: ringSize < 200 ? 4 : 8),
 
                   // Session Count Label
                   Text(

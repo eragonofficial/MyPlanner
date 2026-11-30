@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../shared/widgets/auth_guard_modal.dart';
 import '../../../shared/widgets/animated_aurora_background.dart';
@@ -478,30 +478,41 @@ class PlannerScreen extends StatelessWidget {
               : controller.activePeriod!.labelKey.tr();
         }
 
+        final isDesktop = Responsive.isDesktop(context);
+        final columns = Responsive.taskGridColumns(context);
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final isVeryNarrow = screenWidth < 360;
+
         return Scaffold(
           backgroundColor: AppColors.darkBg,
           appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(Icons.menu_rounded, size: 26),
-              onPressed: onOpenDrawer,
-            ),
+            automaticallyImplyLeading: false,
+            leading: isDesktop
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.menu_rounded, size: 26),
+                    onPressed: onOpenDrawer,
+                  ),
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const AppBrandLogo(size: 28),
-                const SizedBox(width: 10),
+                AppBrandLogo(size: isVeryNarrow ? 24 : 28),
+                SizedBox(width: isVeryNarrow ? 6 : 10),
                 Flexible(
                   child: Text(
                     LocaleKeys.plannerTitle.tr(), // "Mening Rejalarim" / "My Plans"
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: isVeryNarrow ? 17 : 19,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
             actions: [
-              // Language Selector Dropdown on Workspace Top Bar (Web & Wide Viewports)
-              if (kIsWeb || MediaQuery.sizeOf(context).width >= 560)
+              // Language Selector Dropdown on Workspace Top Bar (Tablet & Desktop)
+              if (screenWidth >= 560)
                 const Padding(
                   padding: EdgeInsets.only(right: 6),
                   child: Center(
@@ -510,27 +521,28 @@ class PlannerScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              // Analytics Dashboard Shortcut Button
-              IconButton(
-                icon: const Icon(Icons.insights_rounded, color: AppColors.primaryCyan, size: 22),
-                tooltip: LocaleKeys.analytics.tr(),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => YearlyDashboardScreen(controller: controller),
-                    ),
-                  );
-                },
-              ),
-              // Feedback shortcut button on Web / wide viewports
-              if (kIsWeb || MediaQuery.sizeOf(context).width >= 640)
+              // Analytics Dashboard Shortcut Button (Mobile & Tablet; Desktop uses sidebar)
+              if (!isDesktop)
+                IconButton(
+                  icon: const Icon(Icons.insights_rounded, color: AppColors.primaryCyan, size: 22),
+                  tooltip: LocaleKeys.analytics.tr(),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => YearlyDashboardScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              // Feedback shortcut button on wide viewports
+              if (screenWidth >= 700)
                 IconButton(
                   icon: const Icon(Icons.rate_review_outlined, color: AppColors.textSecondary, size: 21),
                   tooltip: LocaleKeys.feedbackTitle.tr(),
                   onPressed: () => FeedbackDialog.show(context),
                 ),
-              // Profile & Account Settings shortcut button on Web / wide viewports
-              if (kIsWeb || MediaQuery.sizeOf(context).width >= 560)
+              // Profile & Account Settings shortcut button on Tablet & Desktop
+              if (screenWidth >= 600)
                 IconButton(
                   icon: const Icon(
                     Icons.manage_accounts_rounded,
@@ -556,8 +568,11 @@ class PlannerScreen extends StatelessWidget {
                   maxScale: 1.04,
                   animate: controller.syncStatus == SyncStatus.syncing,
                   child: Container(
-                    margin: const EdgeInsets.only(right: 16),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    margin: EdgeInsets.only(right: isVeryNarrow ? 10 : 16),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isVeryNarrow ? 8 : 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: _getSyncBadgeBg(isGuest, controller.syncStatus),
                       borderRadius: BorderRadius.circular(20),
@@ -569,15 +584,17 @@ class PlannerScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildSyncIcon(isGuest, controller.syncStatus),
-                        const SizedBox(width: 5),
-                        Text(
-                          _getSyncBadgeText(isGuest, controller.syncStatus),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: _getSyncTextColor(isGuest, controller.syncStatus),
+                        if (!isVeryNarrow) ...[
+                          const SizedBox(width: 5),
+                          Text(
+                            _getSyncBadgeText(isGuest, controller.syncStatus),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: _getSyncTextColor(isGuest, controller.syncStatus),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -591,15 +608,13 @@ class PlannerScreen extends StatelessWidget {
               color: AppColors.primaryCyan,
               backgroundColor: AppColors.darkBgSecondary,
               onRefresh: controller.syncWithCloud,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1080),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: MediaQuery.sizeOf(context).width > 850 ? 24 : 0,
-                    ),
-                    child: CustomScrollView(
-                      slivers: [
+              child: ResponsiveContainer(
+                maxWidth: Responsive.contentMaxWidth(context),
+                padding: EdgeInsets.symmetric(
+                  horizontal: Responsive.isMobile(context) ? 0 : 16,
+                ),
+                child: CustomScrollView(
+                  slivers: [
                 // Guest Banner (when unauthenticated)
                 if (isGuest)
                   SliverToBoxAdapter(
@@ -948,35 +963,27 @@ class PlannerScreen extends StatelessWidget {
                       ),
                     ),
                   )
-                else if (MediaQuery.sizeOf(context).width >= 900)
+                else if (columns > 1)
                   SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, rowIndex) {
-                        final firstIndex = rowIndex * 2;
-                        final secondIndex = firstIndex + 1;
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: _buildAnimatedNoteCard(
-                                context,
-                                displayNotes[firstIndex],
-                                firstIndex,
+                            for (var col = 0; col < columns; col++)
+                              Expanded(
+                                child: (rowIndex * columns + col) < displayNotes.length
+                                    ? _buildAnimatedNoteCard(
+                                        context,
+                                        displayNotes[rowIndex * columns + col],
+                                        rowIndex * columns + col,
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
-                            ),
-                            Expanded(
-                              child: secondIndex < displayNotes.length
-                                  ? _buildAnimatedNoteCard(
-                                      context,
-                                      displayNotes[secondIndex],
-                                      secondIndex,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
                           ],
                         );
                       },
-                      childCount: (displayNotes.length / 2).ceil(),
+                      childCount: (displayNotes.length / columns).ceil(),
                     ),
                   )
                 else
@@ -994,11 +1001,9 @@ class PlannerScreen extends StatelessWidget {
                 const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
             ),
-                  ),
-                ),
-              ),
           ),
         ),
+      ),
           floatingActionButton: BouncyButton(
             onTap: () => _showAddEditDialog(context),
             child: FloatingActionButton.extended(

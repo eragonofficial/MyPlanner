@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/supabase_constants.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
+import '../../../core/utils/responsive.dart';
 
 const Color kTelegramBlue = Color(0xFF2AABEE);
 
@@ -158,17 +159,21 @@ class _TelegramOtpDialogState extends State<TelegramOtpDialog> {
         isDark ? AppColors.textSecondary : AppColors.textOnLightSecondary;
     final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
 
+    final innerPadding = MediaQuery.sizeOf(context).width < 360 ? 18.0 : 24.0;
+
     return Dialog(
       backgroundColor: dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: dialogBorder, width: 1.2),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(
+          maxWidth: Responsive.modalMaxContentWidth,
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(innerPadding),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
+import '../../../core/utils/responsive.dart';
 import '../services/feedback_service.dart';
 
 class FeedbackDialog extends StatefulWidget {
@@ -197,17 +198,21 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
     final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
     final inputBorder = isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
 
+    final innerPadding = MediaQuery.sizeOf(context).width < 360 ? 18.0 : 24.0;
+
     return Dialog(
       backgroundColor: dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: dialogBorder, width: 1.2),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(
+          maxWidth: Responsive.modalMaxContentWidth,
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(innerPadding),
           child: Form(
             key: _formKey,
             child: Column(

@@ -61,12 +61,16 @@ class PeriodTabsBar extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      period.labelKey.tr(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                    Flexible(
+                      child: Text(
+                        period.labelKey.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          color: isSelected ? AppColors.primaryCyan : AppColors.textSecondary,
+                        ),
                       ),
                     ),
                     if (count > 0) ...[

@@ -11,6 +11,7 @@ import 'core/services/local_storage_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/responsive.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/landing/landing_page.dart';
 import 'features/planner/controllers/planner_controller.dart';
@@ -188,54 +189,72 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       );
     }
 
+    final isDesktop = Responsive.isDesktop(context);
+    final moduleIndex = _currentModule == MainModule.planner
+        ? 0
+        : (_currentModule == MainModule.pomodoro ? 1 : 2);
+
+    Widget buildSidebar({required bool isPermanent}) {
+      return AppDrawer(
+        currentModule: _currentModule,
+        onSelectModule: _switchModule,
+        activePeriod: widget.plannerController.activePeriod,
+        onSelectPeriod: (period) {
+          widget.plannerController.setPeriodType(period);
+        },
+        totalTasks: widget.plannerController.allNotes.length,
+        getPeriodCount: (type) =>
+            widget.plannerController.getCountForPeriod(type),
+        isPomodoroRunning: widget.pomodoroController.isRunning,
+        isCloudOnline: widget.plannerController.isCloudSyncAvailable,
+        syncStatus: widget.plannerController.syncStatus,
+        onSyncNow: () =>
+            widget.plannerController.syncWithCloud(showLoading: true),
+        onSignOut: () => widget.plannerController.handleSignOut(),
+        localStorage: widget.localStorage,
+        onAuthChanged: () {
+          widget.plannerController.syncWithCloud();
+          setState(() {});
+        },
+        onOpenDashboard: () => _switchModule(MainModule.dashboard),
+        isPermanentSidebar: isPermanent,
+      );
+    }
+
     return AnimatedBuilder(
       animation: Listenable.merge([widget.plannerController, widget.pomodoroController]),
       builder: (context, _) {
+        final contentStack = IndexedStack(
+          index: moduleIndex,
+          children: [
+            PlannerScreen(
+              controller: widget.plannerController,
+              onOpenDrawer: _openDrawer,
+            ),
+            PomodoroScreen(
+              controller: widget.pomodoroController,
+              onOpenDrawer: _openDrawer,
+            ),
+            YearlyDashboardScreen(
+              controller: widget.plannerController,
+              onOpenDrawer: _openDrawer,
+              isEmbedded: true,
+            ),
+          ],
+        );
+
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: AppColors.darkBg,
-          drawer: AppDrawer(
-            currentModule: _currentModule,
-            onSelectModule: _switchModule,
-            activePeriod: widget.plannerController.activePeriod,
-            onSelectPeriod: (period) {
-              widget.plannerController.setPeriodType(period);
-            },
-            totalTasks: widget.plannerController.allNotes.length,
-            getPeriodCount: (type) => widget.plannerController.getCountForPeriod(type),
-            isPomodoroRunning: widget.pomodoroController.isRunning,
-            isCloudOnline: widget.plannerController.isCloudSyncAvailable,
-            syncStatus: widget.plannerController.syncStatus,
-            onSyncNow: () => widget.plannerController.syncWithCloud(showLoading: true),
-            onSignOut: () => widget.plannerController.handleSignOut(),
-            localStorage: widget.localStorage,
-            onAuthChanged: () {
-              widget.plannerController.syncWithCloud();
-              setState(() {});
-            },
-            onOpenDashboard: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => YearlyDashboardScreen(
-                    controller: widget.plannerController,
-                  ),
-                ),
-              );
-            },
-          ),
-          body: IndexedStack(
-            index: _currentModule == MainModule.planner ? 0 : 1,
-            children: [
-              PlannerScreen(
-                controller: widget.plannerController,
-                onOpenDrawer: _openDrawer,
-              ),
-              PomodoroScreen(
-                controller: widget.pomodoroController,
-                onOpenDrawer: _openDrawer,
-              ),
-            ],
-          ),
+          drawer: isDesktop ? null : buildSidebar(isPermanent: false),
+          body: isDesktop
+              ? Row(
+                  children: [
+                    buildSidebar(isPermanent: true),
+                    Expanded(child: contentStack),
+                  ],
+                )
+              : contentStack,
         );
       },
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
+import '../../../core/utils/responsive.dart';
 import 'widgets/aurora_particle_background.dart';
 import 'widgets/interactive_glass_card.dart';
 import 'widgets/interactive_try_live_widget.dart';
@@ -70,7 +71,7 @@ class _LandingPageState extends State<LandingPage>
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 900;
+    final isDesktop = Responsive.isDesktop(context);
 
     return Scaffold(
       backgroundColor: AppColors.darkBg,
@@ -99,15 +100,18 @@ class _LandingPageState extends State<LandingPage>
                           const SizedBox(height: 24),
 
                           // "Try It Live" Mini-Sandbox Interactive Widget
-                          Container(
+                          ResponsiveContainer(
                             key: _sandboxKey,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            maxWidth: 1000,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: Responsive.isMobile(context) ? 12 : 24,
+                            ),
                             child: InteractiveTryLiveWidget(
                               onStartPlanning: widget.onSignInPressed,
                             ),
                           ),
 
-                          const SizedBox(height: 64),
+                          SizedBox(height: isDesktop ? 64 : 44),
 
                           // 3D Tilt Feature Showcase Cards
                           KeyedSubtree(
@@ -115,7 +119,7 @@ class _LandingPageState extends State<LandingPage>
                             child: _buildFeatureShowcase(context, isDesktop),
                           ),
 
-                          const SizedBox(height: 64),
+                          SizedBox(height: isDesktop ? 64 : 44),
 
                           // Bottom Call to Action Banner
                           _buildBottomCta(context),
@@ -139,10 +143,15 @@ class _LandingPageState extends State<LandingPage>
 
   Widget _buildNavbar(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = Responsive.isMobile(context);
+    final isVeryNarrow = screenWidth < 400;
     final showFeedbackText = screenWidth >= 600;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? (isVeryNarrow ? 12 : 16) : 24,
+        vertical: isMobile ? 10 : 14,
+      ),
       decoration: BoxDecoration(
         color: AppColors.darkBgSecondary.withValues(alpha: 0.8),
         border: const Border(
@@ -151,25 +160,35 @@ class _LandingPageState extends State<LandingPage>
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1080),
+          constraints: const BoxConstraints(
+            maxWidth: Responsive.defaultMaxContentWidth,
+          ),
           child: Row(
             children: [
               // Brand Logo & Title
-              const AppBrandLogo(size: 36),
-              const SizedBox(width: 12),
-              Text(
-                LocaleKeys.appName.tr(),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Row(
+                  children: [
+                    AppBrandLogo(size: isVeryNarrow ? 28 : 34),
+                    SizedBox(width: isVeryNarrow ? 8 : 12),
+                    Flexible(
+                      child: Text(
+                        LocaleKeys.appName.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isVeryNarrow ? 14 : 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
-              const Spacer(),
-
-              // Feedback Button
+              // Feedback Button (footer retains full access on ultra-narrow widths)
               if (showFeedbackText)
                 TextButton.icon(
                   onPressed: () => FeedbackDialog.show(context),
@@ -187,35 +206,42 @@ class _LandingPageState extends State<LandingPage>
                     ),
                   ),
                 )
-              else
+              else if (!isVeryNarrow)
                 IconButton(
                   onPressed: () => FeedbackDialog.show(context),
                   tooltip: LocaleKeys.feedbackTitle.tr(),
+                  visualDensity: VisualDensity.compact,
                   icon: const Icon(
                     Icons.rate_review_outlined,
                     size: 18,
                     color: AppColors.textSecondary,
                   ),
                 ),
-              const SizedBox(width: 8),
+              SizedBox(width: isVeryNarrow ? 6 : 8),
 
               // Language Selector Dropdown Button
               const LanguageDropdownButton(),
 
-              const SizedBox(width: 12),
+              SizedBox(width: isVeryNarrow ? 6 : 12),
 
               // Sign In CTA Button
               ElevatedButton.icon(
                 onPressed: widget.onSignInPressed,
-                icon: const Icon(Icons.login_rounded, size: 16),
+                icon: Icon(Icons.login_rounded, size: isVeryNarrow ? 14 : 16),
                 label: Text(
                   LocaleKeys.signIn.tr(),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: isVeryNarrow ? 12 : 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryCyan,
                   foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isVeryNarrow ? 10 : 16,
+                    vertical: isVeryNarrow ? 8 : 10,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -228,10 +254,13 @@ class _LandingPageState extends State<LandingPage>
   }
 
   Widget _buildHeroSection(BuildContext context, bool isDesktop) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = Responsive.isMobile(context);
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 960),
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 32 : 20,
+        horizontal: isMobile ? 16 : 32,
         vertical: isDesktop ? 36 : 24,
       ),
       child: Column(
@@ -255,12 +284,15 @@ class _LandingPageState extends State<LandingPage>
               children: [
                 const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryCyan, size: 14),
                 const SizedBox(width: 6),
-                Text(
-                  LocaleKeys.landingHeroBadge.tr(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryCyan,
+                Flexible(
+                  child: Text(
+                    LocaleKeys.landingHeroBadge.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryCyan,
+                    ),
                   ),
                 ),
               ],
@@ -283,7 +315,7 @@ class _LandingPageState extends State<LandingPage>
               LocaleKeys.landingHeroTitle.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: isDesktop ? 44 : 30,
+                fontSize: isDesktop ? 44 : (screenWidth < 380 ? 26 : 30),
                 fontWeight: FontWeight.w900,
                 height: 1.2,
                 color: Colors.white,
@@ -370,30 +402,43 @@ class _LandingPageState extends State<LandingPage>
       ),
     ];
 
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 1040),
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: isDesktop
-          ? GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 22,
-                mainAxisSpacing: 22,
-                childAspectRatio: 1.85,
-              ),
-              itemCount: features.length,
-              itemBuilder: (context, i) => _buildFeatureCard(features[i]),
-            )
-          : Column(
+    final isMobile = Responsive.isMobile(context);
+
+    return ResponsiveContainer(
+      maxWidth: Responsive.defaultMaxContentWidth,
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final useTwoCols = MediaQuery.sizeOf(context).width >= 600;
+          if (!useTwoCols) {
+            return Column(
               children: features
                   .map((f) => Padding(
                         padding: const EdgeInsets.only(bottom: 18),
                         child: _buildFeatureCard(f),
                       ))
                   .toList(),
-            ),
+            );
+          }
+
+          final cardWidth = (constraints.maxWidth - 22) / 2;
+          return Wrap(
+            spacing: 22,
+            runSpacing: 22,
+            children: features
+                .map(
+                  (f) => SizedBox(
+                    width: cardWidth,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 196),
+                      child: _buildFeatureCard(f),
+                    ),
+                  ),
+                )
+                .toList(),
+          );
+        },
+      ),
     );
   }
 
@@ -442,10 +487,12 @@ class _LandingPageState extends State<LandingPage>
   }
 
   Widget _buildBottomCta(BuildContext context) {
+    final isMobile = Responsive.isMobile(context);
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 880),
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(36),
+      margin: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 24 : 36),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -479,8 +526,8 @@ class _LandingPageState extends State<LandingPage>
           Text(
             LocaleKeys.landingHeroTitle.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
+            style: TextStyle(
+              fontSize: isMobile ? 19 : 22,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),

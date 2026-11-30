@@ -30,9 +30,13 @@ class AmbientSoundBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasActive = activeSounds.isNotEmpty;
+    final isVeryNarrow = MediaQuery.sizeOf(context).width < 360;
 
     return GlassCard(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.symmetric(
+        horizontal: isVeryNarrow ? 12 : 16,
+        vertical: 8,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       borderRadius: 18,
       child: Column(
@@ -41,49 +45,54 @@ class AmbientSoundBar extends StatelessWidget {
         children: [
           // Header Row: Title, active count badge, master volume slider, mute all
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.graphic_eq_rounded,
-                    size: 18,
-                    color: AppColors.primaryGreen,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    LocaleKeys.ambientTitle.tr(),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.graphic_eq_rounded,
+                      size: 18,
+                      color: AppColors.primaryGreen,
                     ),
-                  ),
-                  if (hasActive) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryGreen.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.primaryGreen, width: 0.8),
-                      ),
+                    const SizedBox(width: 8),
+                    Flexible(
                       child: Text(
-                        '${activeSounds.length}',
+                        LocaleKeys.ambientTitle.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryGreen,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
+                    if (hasActive) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryGreen.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.primaryGreen, width: 0.8),
+                        ),
+                        child: Text(
+                          '${activeSounds.length}',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryGreen,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
 
               // Volume Slider & Mute All Controls
-              if (hasActive)
+              if (hasActive) ...[
+                const SizedBox(width: 8),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -106,7 +115,7 @@ class AmbientSoundBar extends StatelessWidget {
                       color: AppColors.textMuted,
                     ),
                     SizedBox(
-                      width: 80,
+                      width: isVeryNarrow ? 56 : 80,
                       height: 20,
                       child: SliderTheme(
                         data: SliderTheme.of(context).copyWith(
@@ -127,6 +136,7 @@ class AmbientSoundBar extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
             ],
           ),
 

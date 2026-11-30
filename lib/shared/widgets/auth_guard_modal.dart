@@ -1,8 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/constants/app_colors.dart';
-import '../../../core/localization/locale_keys.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/localization/locale_keys.dart';
+import '../../core/utils/responsive.dart';
 import '../../features/auth/screens/auth_screen.dart';
 import '../../features/auth/widgets/telegram_otp_dialog.dart';
 import 'app_brand_logo.dart';
@@ -17,24 +18,34 @@ class AuthGuardModal extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
+      constraints: const BoxConstraints(
+        maxWidth: Responsive.modalMaxContentWidth,
+      ),
       builder: (ctx) => AuthGuardModal(onAuthSuccess: onAuthSuccess),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-          decoration: BoxDecoration(
-            color: AppColors.darkBgSecondary.withValues(alpha: 0.95),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: AppColors.glassBorder, width: 0.8),
-          ),
-          child: Column(
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: Responsive.modalMaxContentWidth,
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 32 + viewInsetsBottom),
+            decoration: BoxDecoration(
+              color: AppColors.darkBgSecondary.withValues(alpha: 0.95),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border.all(color: AppColors.glassBorder, width: 0.8),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Drag handle
@@ -156,7 +167,9 @@ class AuthGuardModal extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

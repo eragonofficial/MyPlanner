@@ -272,48 +272,56 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
         children: [
           // Top macOS-style window header bar & Tab toggles
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 480 ? 12 : 18,
+              vertical: 12,
+            ),
             decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(color: AppColors.glassBorder, width: 0.8),
               ),
             ),
-            child: Row(
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                // Window dots
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Window dots
                     Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFFFF5F56), shape: BoxShape.circle)),
                     const SizedBox(width: 6),
                     Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFFFFBD2E), shape: BoxShape.circle)),
                     const SizedBox(width: 6),
                     Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFF27C93F), shape: BoxShape.circle)),
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryCyan.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.touch_app_rounded, color: AppColors.primaryCyan, size: 13),
+                          const SizedBox(width: 4),
+                          Text(
+                            LocaleKeys.landingTryLive.tr(),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryCyan,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(width: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryCyan.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.touch_app_rounded, color: AppColors.primaryCyan, size: 13),
-                      const SizedBox(width: 4),
-                      Text(
-                        LocaleKeys.landingTryLive.tr(),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryCyan,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
                 // Segmented Tab Switcher (Planner vs Pomodoro)
                 Container(
                   padding: const EdgeInsets.all(3),
@@ -350,7 +358,7 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
 
           // Body Content (Planner or Pomodoro preview)
           Padding(
-            padding: const EdgeInsets.all(22),
+            padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 480 ? 14 : 22),
             child: _activeTab == 0
                 ? _buildPlannerPreview(completedCount, progress)
                 : _buildPomodoroPreview(),
@@ -358,7 +366,11 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
 
           // Bottom Callout Bar with Shimmer CTA
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 480 ? 14 : 20,
+              vertical: 14,
+            ),
             decoration: const BoxDecoration(
               color: Color(0xFF161B26),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
@@ -366,19 +378,25 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                 top: BorderSide(color: Color(0xFF334155), width: 0.8),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.bolt_rounded, color: AppColors.primaryGreen, size: 18),
                     const SizedBox(width: 6),
-                    Text(
-                      LocaleKeys.landingLivePreview.tr(),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFF8FAFC),
+                    Flexible(
+                      child: Text(
+                        LocaleKeys.landingLivePreview.tr(),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFF8FAFC),
+                        ),
                       ),
                     ),
                   ],
@@ -458,58 +476,66 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
       children: [
         // Live Progress Header
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 3.5,
-                        backgroundColor: AppColors.glassSurfaceLight,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
-                      ),
-                      Center(
-                        child: Text(
-                          '${(progress * 100).toInt()}%',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryGreen,
+            Expanded(
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 3.5,
+                          backgroundColor: AppColors.glassSurfaceLight,
+                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
+                        ),
+                        Center(
+                          child: Text(
+                            '${(progress * 100).toInt()}%',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryGreen,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      LocaleKeys.completedCount.tr(args: [
-                        '$completedCount',
-                        '${_taskStates.length}',
-                      ]),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          LocaleKeys.completedCount.tr(args: [
+                            '$completedCount',
+                            '${_taskStates.length}',
+                          ]),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          DateFormat.yMMMd(context.locale.toString()).format(DateTime.now()),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                        ),
+                      ],
                     ),
-                    Text(
-                      DateFormat.yMMMd(context.locale.toString()).format(DateTime.now()),
-                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -640,12 +666,15 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
                   color: AppColors.primaryCyan,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  LocaleKeys.trialBadgeAvailable.tr(),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryCyan,
+                Flexible(
+                  child: Text(
+                    LocaleKeys.trialBadgeAvailable.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryCyan,
+                    ),
                   ),
                 ),
               ],

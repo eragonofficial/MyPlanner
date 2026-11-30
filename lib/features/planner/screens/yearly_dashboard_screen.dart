@@ -2,15 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/locale_keys.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/animated_aurora_background.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
+import '../../../shared/widgets/app_brand_logo.dart';
 import '../controllers/planner_controller.dart';
 import '../models/note_model.dart';
 
 class YearlyDashboardScreen extends StatefulWidget {
   final PlannerController controller;
+  final VoidCallback? onOpenDrawer;
+  final bool isEmbedded;
 
-  const YearlyDashboardScreen({super.key, required this.controller});
+  const YearlyDashboardScreen({
+    super.key,
+    required this.controller,
+    this.onOpenDrawer,
+    this.isEmbedded = false,
+  });
 
   @override
   State<YearlyDashboardScreen> createState() => _YearlyDashboardScreenState();
@@ -94,12 +103,31 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     final isLeap = PlannerController.isLeapYear(_selectedYear);
     final daysInYear = PlannerController.daysInYear(_selectedYear);
 
+    final isDesktop = Responsive.isDesktop(context);
+
     return Scaffold(
       backgroundColor: AppColors.darkBg,
       appBar: AppBar(
-        title: Text(
-          LocaleKeys.dashboardTitle.tr(),
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
+        leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
+            ? IconButton(
+                icon: const Icon(Icons.menu_rounded, size: 26),
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppBrandLogo(size: 28),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                LocaleKeys.dashboardTitle.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
       body: AnimatedAuroraBackground(
@@ -107,12 +135,11 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
         child: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+            padding: Responsive.adaptivePadding(context),
+            child: ResponsiveContainer(
+              maxWidth: Responsive.contentMaxWidth(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Year Selector Bar with Leap Year indicator
                     _buildYearSelector(isLeap: isLeap, daysInYear: daysInYear),
@@ -141,7 +168,6 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
                     const SizedBox(height: 32),
                   ],
                 ),
-              ),
             ),
           ),
         ),
@@ -389,6 +415,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
   }
 
   Widget _buildPeriodBreakdown(List<NoteModel> yearNotes) {
+    final isMobile = Responsive.isMobile(context);
+    final isDesktop = Responsive.isDesktop(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -401,21 +430,44 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: _buildBreakdownItem(PeriodType.daily, yearNotes)),
-            const SizedBox(width: 10),
-            Expanded(child: _buildBreakdownItem(PeriodType.weekly, yearNotes)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _buildBreakdownItem(PeriodType.monthly, yearNotes)),
-            const SizedBox(width: 10),
-            Expanded(child: _buildBreakdownItem(PeriodType.yearly, yearNotes)),
-          ],
-        ),
+        if (isMobile)
+          Column(
+            children: PeriodType.values
+                .map((period) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _buildBreakdownItem(period, yearNotes),
+                    ))
+                .toList(),
+          )
+        else if (isDesktop)
+          Row(
+            children: [
+              Expanded(child: _buildBreakdownItem(PeriodType.daily, yearNotes)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildBreakdownItem(PeriodType.weekly, yearNotes)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildBreakdownItem(PeriodType.monthly, yearNotes)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildBreakdownItem(PeriodType.yearly, yearNotes)),
+            ],
+          )
+        else ...[
+          Row(
+            children: [
+              Expanded(child: _buildBreakdownItem(PeriodType.daily, yearNotes)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildBreakdownItem(PeriodType.weekly, yearNotes)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildBreakdownItem(PeriodType.monthly, yearNotes)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildBreakdownItem(PeriodType.yearly, yearNotes)),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -528,41 +580,48 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header & Legend
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                LocaleKeys.activityHeatmap.tr(),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+          // Header & Legend (Wraps gracefully on compact 320px phones)
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Text(
+                  LocaleKeys.activityHeatmap.tr(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              // Legend
-              Row(
-                children: [
-                  Text(
-                    LocaleKeys.heatmapLegendLess.tr(),
-                    style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                  ),
-                  const SizedBox(width: 4),
-                  _buildLegendBox(0),
-                  const SizedBox(width: 2),
-                  _buildLegendBox(1),
-                  const SizedBox(width: 2),
-                  _buildLegendBox(2),
-                  const SizedBox(width: 2),
-                  _buildLegendBox(3),
-                  const SizedBox(width: 4),
-                  Text(
-                    LocaleKeys.heatmapLegendMore.tr(),
-                    style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                  ),
-                ],
-              ),
-            ],
+                // Legend
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      LocaleKeys.heatmapLegendLess.tr(),
+                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                    ),
+                    const SizedBox(width: 4),
+                    _buildLegendBox(0),
+                    const SizedBox(width: 2),
+                    _buildLegendBox(1),
+                    const SizedBox(width: 2),
+                    _buildLegendBox(2),
+                    const SizedBox(width: 2),
+                    _buildLegendBox(3),
+                    const SizedBox(width: 4),
+                    Text(
+                      LocaleKeys.heatmapLegendMore.tr(),
+                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -570,116 +629,154 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Weekday indicators (Mon, Wed, Fri)
-              Padding(
-                padding: const EdgeInsets.only(top: 20, right: 6),
-                child: Column(
-                  children: [
-                    _buildWeekdayLabel('M'),
-                    const SizedBox(height: 17),
-                    _buildWeekdayLabel('W'),
-                    const SizedBox(height: 17),
-                    _buildWeekdayLabel('F'),
-                    const SizedBox(height: 17),
-                    _buildWeekdayLabel('S'),
-                  ],
-                ),
-              ),
-
-              // Scrollable 52-Week Grid with Month headers
+              // Scrollable 52-Week Grid with Month headers inside LayoutBuilder
               Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Month headers row
-                      Row(
-                        children: List.generate(weeks.length, (weekIndex) {
-                          final label = monthLabels[weekIndex];
-                          return SizedBox(
-                            width: 17, // cell width (14) + margins (3)
-                            child: label != null
-                                ? OverflowBox(
-                                    maxWidth: 34,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      label,
-                                      style: const TextStyle(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textMuted,
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                          );
-                        }),
-                      ),
-                      const SizedBox(height: 4),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const double weekdayWidth = 22.0;
+                    final double gridMaxWidth =
+                        (constraints.maxWidth - weekdayWidth).clamp(200.0, 2000.0);
+                    final double cellSize =
+                        ((gridMaxWidth - (weeks.length * 3)) / weeks.length)
+                            .clamp(14.0, 22.0);
+                    final double rowHeight = cellSize + 3.0;
 
-                      // Weeks grid
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: weeks.map((week) {
-                          return Column(
-                            children: week.map((date) {
-                              if (date == null) {
-                                return Container(
-                                  width: 14,
-                                  height: 14,
-                                  margin: const EdgeInsets.all(1.5),
-                                  color: Colors.transparent,
-                                );
-                              }
-
-                              final key = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-                              final count = completionMap[key] ?? 0;
-                              final isSelected = _selectedHeatmapDate == date;
-                              final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
-
-                              return Tooltip(
-                                message: '${DateFormat.yMMMd(locale).format(date)}: $count',
-                                waitDuration: const Duration(milliseconds: 200),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedHeatmapDate = date;
-                                      _selectedHeatmapCount = count;
-                                    });
-                                  },
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    width: 14,
-                                    height: 14,
-                                    margin: const EdgeInsets.all(1.5),
-                                    decoration: BoxDecoration(
-                                      color: _getHeatmapColor(count),
-                                      borderRadius: BorderRadius.circular(3),
-                                      border: isSelected
-                                          ? Border.all(color: Colors.white, width: 1.5)
-                                          : (isToday
-                                              ? Border.all(color: AppColors.primaryCyan, width: 1.2)
-                                              : Border.all(color: AppColors.glassBorder.withValues(alpha: 0.25), width: 0.5)),
-                                      boxShadow: isToday
-                                          ? [
-                                              BoxShadow(
-                                                color: AppColors.primaryCyan.withValues(alpha: 0.4),
-                                                blurRadius: 4,
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Weekday indicators (Mon, Wed, Fri, Sun) aligned dynamically to cellSize
+                        Padding(
+                          padding: const EdgeInsets.only(top: 18, right: 6),
+                          child: Column(
+                            children: [
+                              _buildWeekdayLabel('M', rowHeight),
+                              SizedBox(height: rowHeight),
+                              _buildWeekdayLabel('W', rowHeight),
+                              SizedBox(height: rowHeight),
+                              _buildWeekdayLabel('F', rowHeight),
+                              SizedBox(height: rowHeight),
+                              _buildWeekdayLabel('S', rowHeight),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Month headers row
+                                Row(
+                                  children: List.generate(weeks.length, (weekIndex) {
+                                    final label = monthLabels[weekIndex];
+                                    return SizedBox(
+                                      width: rowHeight,
+                                      child: label != null
+                                          ? OverflowBox(
+                                              maxWidth: 42,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                label,
+                                                style: const TextStyle(
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.textMuted,
+                                                ),
                                               ),
-                                            ]
-                                          : null,
-                                    ),
-                                  ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }).toList(),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
+                                const SizedBox(height: 4),
+
+                                // Weeks grid
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: weeks.map((week) {
+                                    return Column(
+                                      children: week.map((date) {
+                                        if (date == null) {
+                                          return Container(
+                                            width: cellSize,
+                                            height: cellSize,
+                                            margin: const EdgeInsets.all(1.5),
+                                            color: Colors.transparent,
+                                          );
+                                        }
+
+                                        final key =
+                                            '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                                        final count = completionMap[key] ?? 0;
+                                        final isSelected = _selectedHeatmapDate == date;
+                                        final isToday = date.year == now.year &&
+                                            date.month == now.month &&
+                                            date.day == now.day;
+
+                                        return Tooltip(
+                                          message:
+                                              '${DateFormat.yMMMd(locale).format(date)}: $count',
+                                          waitDuration:
+                                              const Duration(milliseconds: 200),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                _selectedHeatmapDate = date;
+                                                _selectedHeatmapCount = count;
+                                              });
+                                            },
+                                            child: AnimatedContainer(
+                                              duration:
+                                                  const Duration(milliseconds: 150),
+                                              width: cellSize,
+                                              height: cellSize,
+                                              margin: const EdgeInsets.all(1.5),
+                                              decoration: BoxDecoration(
+                                                color: _getHeatmapColor(count),
+                                                borderRadius:
+                                                    BorderRadius.circular(3),
+                                                border: isSelected
+                                                    ? Border.all(
+                                                        color: Colors.white,
+                                                        width: 1.5,
+                                                      )
+                                                    : (isToday
+                                                        ? Border.all(
+                                                            color:
+                                                                AppColors.primaryCyan,
+                                                            width: 1.2,
+                                                          )
+                                                        : Border.all(
+                                                            color: AppColors
+                                                                .glassBorder
+                                                                .withValues(alpha: 0.25),
+                                                            width: 0.5,
+                                                          )),
+                                                boxShadow: isToday
+                                                    ? [
+                                                        BoxShadow(
+                                                          color: AppColors.primaryCyan
+                                                              .withValues(alpha: 0.4),
+                                                          blurRadius: 4,
+                                                        ),
+                                                      ]
+                                                    : null,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -721,15 +818,17 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     );
   }
 
-  Widget _buildWeekdayLabel(String text) {
+  Widget _buildWeekdayLabel(String text, double height) {
     return SizedBox(
-      height: 14,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.bold,
-          color: AppColors.textMuted,
+      height: height,
+      child: Center(
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textMuted,
+          ),
         ),
       ),
     );
