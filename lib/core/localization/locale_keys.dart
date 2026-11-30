@@ -323,4 +323,24 @@ class LocaleKeys {
   static const String emptyTrashConfirmMsg = 'empty_trash_confirm_msg';
   static const String planRestoredSuccess = 'plan_restored_success';
   static const String movedToTrashSuccess = 'moved_to_trash_success';
+
+  // Personal Profile Screen (View / Edit Mode)
+  static const String profileNavTitle = 'profile_nav_title';
+  static const String profileEditBtn = 'profile_edit_btn';
+  static const String profileSaveChanges = 'profile_save_changes';
+  static const String profileCustomId = 'profile_custom_id';
+  static const String profileCustomIdHint = 'profile_custom_id_hint';
+  static const String profileCustomIdHelper = 'profile_custom_id_helper';
+  static const String profileCustomIdInvalid = 'profile_custom_id_invalid';
+  static const String profileIdAlreadyTaken = 'profile_id_already_taken';
+  static const String profilePhoneAlreadyTaken = 'profile_phone_already_taken';
+  static const String profileEmailAlreadyTaken = 'profile_email_already_taken';
+  static const String profileEmailHelper = 'profile_email_helper';
+  static const String profileSavedEmailNotice = 'profile_saved_email_notice';
+  static const String profileNotSet = 'profile_not_set';
+  static const String profileCopiedId = 'profile_copied_id';
+  static const String profileAccountActions = 'profile_account_actions';
+  static const String profileDeletePermanentlyBtn = 'profile_delete_permanently_btn';
+  static const String profileGuestTitle = 'profile_guest_title';
+  static const String profileGuestDesc = 'profile_guest_desc';
 }

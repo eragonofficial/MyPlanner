@@ -20,6 +20,7 @@ import 'features/planner/screens/planner_screen.dart';
 import 'features/planner/screens/yearly_dashboard_screen.dart';
 import 'features/pomodoro/controllers/pomodoro_controller.dart';
 import 'features/pomodoro/screens/pomodoro_screen.dart';
+import 'features/profile/profile_screen.dart';
 import 'shared/widgets/app_drawer.dart';
 
 void main() async {
@@ -139,6 +140,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     SupabaseService.authStateChanges?.listen((data) {
       if (mounted) {
         widget.plannerController.handleAuthChanged();
+        if (!SupabaseService.isAuthenticated &&
+            _currentModule == MainModule.profile) {
+          _currentModule = MainModule.planner;
+        }
         setState(() {});
       }
     });
@@ -204,9 +209,21 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
 
     final isDesktop = Responsive.isDesktop(context);
-    final moduleIndex = _currentModule == MainModule.planner
-        ? 0
-        : (_currentModule == MainModule.pomodoro ? 1 : 2);
+    int moduleIndex;
+    switch (_currentModule) {
+      case MainModule.planner:
+        moduleIndex = 0;
+        break;
+      case MainModule.pomodoro:
+        moduleIndex = 1;
+        break;
+      case MainModule.dashboard:
+        moduleIndex = 2;
+        break;
+      case MainModule.profile:
+        moduleIndex = 3;
+        break;
+    }
 
     Widget buildSidebar({required bool isPermanent}) {
       return AppDrawer(
@@ -251,6 +268,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               PlannerScreen(
                 controller: widget.plannerController,
                 onOpenDrawer: _openDrawer,
+                onOpenProfile: () => _switchModule(MainModule.profile),
               ),
               PomodoroScreen(
                 controller: widget.pomodoroController,
@@ -260,6 +278,28 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 controller: widget.plannerController,
                 onOpenDrawer: _openDrawer,
                 isEmbedded: true,
+              ),
+              ProfileScreen(
+                key: ValueKey('profile_${SupabaseService.currentUserId ?? 'guest'}'),
+                localStorage: widget.localStorage,
+                onOpenDrawer: _openDrawer,
+                isEmbedded: true,
+                onProfileUpdated: () {
+                  widget.plannerController.syncWithCloud();
+                  if (mounted) setState(() {});
+                },
+                onSignOut: () {
+                  widget.plannerController.handleSignOut();
+                  if (mounted) {
+                    setState(() => _currentModule = MainModule.planner);
+                  }
+                },
+                onAccountDeleted: () {
+                  widget.plannerController.handleSignOut();
+                  if (mounted) {
+                    setState(() => _currentModule = MainModule.planner);
+                  }
+                },
               ),
             ],
           );

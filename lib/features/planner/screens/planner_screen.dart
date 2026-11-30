@@ -18,16 +18,18 @@ import '../widgets/trash_note_card.dart';
 import '../widgets/add_edit_note_dialog.dart';
 import 'yearly_dashboard_screen.dart';
 import '../../feedback/widgets/feedback_dialog.dart';
-import '../../profile/widgets/profile_settings_dialog.dart';
+import '../../profile/profile_screen.dart';
 
 class PlannerScreen extends StatelessWidget {
   final PlannerController controller;
   final VoidCallback onOpenDrawer;
+  final VoidCallback? onOpenProfile;
 
   const PlannerScreen({
     super.key,
     required this.controller,
     required this.onOpenDrawer,
+    this.onOpenProfile,
   });
 
   bool _checkAuth(BuildContext context) {
@@ -844,22 +846,30 @@ class PlannerScreen extends StatelessWidget {
                   tooltip: LocaleKeys.feedbackTitle.tr(),
                   onPressed: () => FeedbackDialog.show(context),
                 ),
-              // Profile & Account Settings shortcut button on Tablet & Desktop
+              // Personal Profile shortcut button on Tablet & Desktop
               if (screenWidth >= 600)
                 IconButton(
                   icon: Icon(
-                    Icons.manage_accounts_rounded,
+                    Icons.person_outline,
                     color: colorScheme.primary,
                     size: 22,
                   ),
-                  tooltip: LocaleKeys.profileSettingsTitle.tr(),
+                  tooltip: LocaleKeys.profileNavTitle.tr(),
                   onPressed: () {
                     if (!_checkAuth(context)) return;
-                    ProfileSettingsDialog.show(
-                      context,
-                      onProfileUpdated: controller.syncWithCloud,
-                      onAccountDeleted: controller.handleSignOut,
-                    );
+                    if (onOpenProfile != null) {
+                      onOpenProfile!();
+                    } else {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ProfileScreen(
+                            onProfileUpdated: controller.syncWithCloud,
+                            onSignOut: controller.handleSignOut,
+                            onAccountDeleted: controller.handleSignOut,
+                          ),
+                        ),
+                      );
+                    }
                   },
                 ),
               // Bulletproof Cloud Sync / Guest Status Indicator

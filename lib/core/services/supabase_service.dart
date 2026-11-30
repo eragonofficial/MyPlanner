@@ -3,8 +3,24 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/supabase_constants.dart';
+import '../localization/locale_keys.dart';
 import '../../features/profile/models/user_profile_model.dart';
 import 'local_storage_service.dart';
+
+class ProfileValidationException implements Exception {
+  final String localeKey;
+  final String? field; // 'custom_id', 'phone_number', 'email'
+  final String? rawMessage;
+
+  const ProfileValidationException(
+    this.localeKey, {
+    this.field,
+    this.rawMessage,
+  });
+
+  @override
+  String toString() => rawMessage ?? localeKey;
+}
 
 class SupabaseService {
   static bool _isInitialized = false;
@@ -54,6 +70,85 @@ class SupabaseService {
     return null;
   }
 
+  static String? _preferRealEmail(List<String?> candidates) {
+    for (final raw in candidates) {
+      final trimmed = raw?.trim();
+      if (trimmed != null &&
+          trimmed.isNotEmpty &&
+          !UserProfileModel.isSyntheticTelegramEmail(trimmed)) {
+        return trimmed;
+      }
+    }
+    for (final raw in candidates) {
+      final trimmed = raw?.trim();
+      if (trimmed != null && trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+    return null;
+  }
+
+  static Future<bool> _checkUniqueProfileField({
+    required String rpcName,
+    required String rpcParam,
+    required String column,
+    required String value,
+    required String currentUserId,
+  }) async {
+    final supabase = client;
+    if (supabase == null) return false;
+
+    try {
+      final rpcRes = await supabase.rpc(rpcName, params: {rpcParam: value});
+      if (rpcRes == true) return true;
+    } catch (_) {
+      // RPC might not be deployed yet; fallback to direct query
+    }
+
+    try {
+      final existing = await supabase
+          .from('profiles')
+          .select('id')
+          .eq(column, value)
+          .neq('id', currentUserId)
+          .maybeSingle();
+      if (existing != null) return true;
+    } catch (_) {
+      // Column might not exist or RLS hides other rows
+    }
+
+    return false;
+  }
+
+  static Future<bool> isCustomIdTaken(
+    String customId, {
+    required String currentUserId,
+  }) async {
+    final clean = UserProfileModel.normalizeCustomId(customId);
+    if (clean == null) return false;
+    return _checkUniqueProfileField(
+      rpcName: 'is_custom_id_taken',
+      rpcParam: 'p_custom_id',
+      column: 'custom_id',
+      value: clean,
+      currentUserId: currentUserId,
+    );
+  }
+
+  static Future<bool> isPhoneNumberTaken(
+    String normalizedPhone, {
+    required String currentUserId,
+  }) async {
+    if (normalizedPhone.trim().isEmpty) return false;
+    return _checkUniqueProfileField(
+      rpcName: 'is_phone_number_taken',
+      rpcParam: 'p_phone',
+      column: 'phone_number',
+      value: normalizedPhone.trim(),
+      currentUserId: currentUserId,
+    );
+  }
+
   static Future<UserProfileModel?> fetchUserProfile({
     LocalStorageService? localStorage,
   }) async {
@@ -66,13 +161,25 @@ class SupabaseService {
     final cachedProfile =
         cachedJson != null ? UserProfileModel.fromJson(cachedJson) : null;
 
+    final defaultCustomId =
+        UserProfileModel.normalizeCustomId(meta['custom_id'] as String?) ??
+            cachedProfile?.customId ??
+            UserProfileModel.generateDefaultCustomId(user.id);
+
+    final resolvedFallbackEmail = _preferRealEmail([
+      meta['linked_email'] as String?,
+      user.email,
+      cachedProfile?.email,
+    ]);
+
     // Fallback constructed from live Auth user metadata + cached values
     final fallbackProfile = UserProfileModel(
       id: user.id,
+      customId: defaultCustomId,
       fullName: (meta['full_name'] as String?) ??
           (meta['name'] as String?) ??
           cachedProfile?.fullName,
-      email: user.email ?? cachedProfile?.email,
+      email: resolvedFallbackEmail,
       phoneNumber: UserProfileModel.normalizePhoneE164(
         (meta['phone_number'] as String?) ??
             user.phone ??
@@ -100,8 +207,14 @@ class SupabaseService {
       if (row != null) {
         final merged = UserProfileModel(
           id: user.id,
+          customId:
+              UserProfileModel.normalizeCustomId(row['custom_id'] as String?) ??
+                  fallbackProfile.customId,
           fullName: (row['full_name'] as String?) ?? fallbackProfile.fullName,
-          email: (row['email'] as String?) ?? fallbackProfile.email,
+          email: _preferRealEmail([
+            row['email'] as String?,
+            fallbackProfile.email,
+          ]),
           phoneNumber: UserProfileModel.normalizePhoneE164(
                 row['phone_number'] as String?,
               ) ??
@@ -118,6 +231,20 @@ class SupabaseService {
         await localStorage?.saveUserProfile(merged.toJson(), userId: user.id);
         return merged;
       }
+
+      // Row missing in public.profiles -> auto-create on first load
+      final seedPayload = fallbackProfile.toJson();
+      try {
+        await supabase.from('profiles').upsert(seedPayload);
+      } catch (_) {
+        try {
+          final legacySeed = Map<String, dynamic>.from(seedPayload)
+            ..remove('custom_id');
+          await supabase.from('profiles').upsert(legacySeed);
+        } catch (seedErr) {
+          debugPrint('profiles auto-create warning: $seedErr');
+        }
+      }
     } catch (e) {
       debugPrint('fetchUserProfile note: $e');
     }
@@ -126,9 +253,12 @@ class SupabaseService {
     return fallbackProfile;
   }
 
-  static Future<UserProfileModel> updateUserProfile({
+  static Future<({UserProfileModel profile, bool emailChangeRequested})>
+      updateUserProfileDetailed({
     required String fullName,
+    String? customId,
     String? phoneNumber,
+    String? email,
     LocalStorageService? localStorage,
   }) async {
     final supabase = client;
@@ -138,19 +268,88 @@ class SupabaseService {
     }
 
     final cleanName = fullName.trim();
+    final cleanCustomId = UserProfileModel.normalizeCustomId(customId);
     final normalizedPhone = UserProfileModel.normalizePhoneE164(phoneNumber);
+    final cleanEmail =
+        (email != null && email.trim().isNotEmpty) ? email.trim().toLowerCase() : null;
+
+    if (cleanCustomId != null) {
+      final idTaken = await isCustomIdTaken(
+        cleanCustomId,
+        currentUserId: user.id,
+      );
+      if (idTaken) {
+        throw const ProfileValidationException(
+          LocaleKeys.profileIdAlreadyTaken,
+          field: 'custom_id',
+        );
+      }
+    }
+
+    if (normalizedPhone != null) {
+      final phoneTaken = await isPhoneNumberTaken(
+        normalizedPhone,
+        currentUserId: user.id,
+      );
+      if (phoneTaken) {
+        throw const ProfileValidationException(
+          LocaleKeys.profilePhoneAlreadyTaken,
+          field: 'phone_number',
+        );
+      }
+    }
+
+    final currentRealEmail = UserProfileModel.isSyntheticTelegramEmail(user.email)
+        ? null
+        : user.email?.trim().toLowerCase();
+    final emailChanged =
+        cleanEmail != null && cleanEmail.isNotEmpty && cleanEmail != currentRealEmail;
+
     final meta = Map<String, dynamic>.from(user.userMetadata ?? {});
     meta['full_name'] = cleanName.isNotEmpty ? cleanName : null;
     meta['phone_number'] = normalizedPhone;
+    if (cleanCustomId != null) {
+      meta['custom_id'] = cleanCustomId;
+    }
+    if (cleanEmail != null && cleanEmail.isNotEmpty) {
+      meta['linked_email'] = cleanEmail;
+    }
 
-    // 1. Update Auth user metadata
-    await supabase.auth.updateUser(UserAttributes(data: meta));
+    // 1. Update Auth user metadata (and email if changed)
+    try {
+      if (emailChanged) {
+        await supabase.auth.updateUser(
+          UserAttributes(email: cleanEmail, data: meta),
+        );
+      } else {
+        await supabase.auth.updateUser(UserAttributes(data: meta));
+      }
+    } on AuthException catch (e) {
+      final lower = e.message.toLowerCase();
+      if (lower.contains('already') ||
+          lower.contains('exists') ||
+          lower.contains('registered') ||
+          lower.contains('taken')) {
+        throw const ProfileValidationException(
+          LocaleKeys.profileEmailAlreadyTaken,
+          field: 'email',
+        );
+      }
+      throw Exception(e.message);
+    }
+
+    final effectiveCustomId = cleanCustomId ??
+        UserProfileModel.normalizeCustomId(meta['custom_id'] as String?) ??
+        UserProfileModel.generateDefaultCustomId(user.id);
+    final effectiveEmail =
+        (cleanEmail != null && cleanEmail.isNotEmpty) ? cleanEmail : user.email;
 
     // 2. Upsert into public.profiles
     final profilePayload = <String, dynamic>{
       'id': user.id,
+      'custom_id': effectiveCustomId,
       'full_name': cleanName.isNotEmpty ? cleanName : null,
-      'email': user.email,
+      'email': effectiveEmail,
       'phone_number': normalizedPhone,
       'telegram_id': currentUserTelegramId,
       'telegram_username': (meta['telegram_username'] as String?) ??
@@ -163,16 +362,68 @@ class SupabaseService {
       await supabase.from('profiles').upsert(profilePayload);
     } catch (e) {
       debugPrint('profiles upsert warning: $e');
-      // Surface uniqueness conflicts clearly to caller
       final msg = e.toString().toLowerCase();
-      if (msg.contains('unique') || msg.contains('duplicate')) {
-        throw Exception('This phone number is already linked to another account.');
+      if (msg.contains('23505') ||
+          msg.contains('unique') ||
+          msg.contains('duplicate')) {
+        if (msg.contains('custom_id')) {
+          throw const ProfileValidationException(
+            LocaleKeys.profileIdAlreadyTaken,
+            field: 'custom_id',
+          );
+        }
+        if (msg.contains('phone')) {
+          throw const ProfileValidationException(
+            LocaleKeys.profilePhoneAlreadyTaken,
+            field: 'phone_number',
+          );
+        }
+        rethrow;
+      }
+
+      if (msg.contains('custom_id') &&
+          (msg.contains('column') ||
+              msg.contains('schema cache') ||
+              msg.contains('pgrst204'))) {
+        try {
+          final fallbackPayload = Map<String, dynamic>.from(profilePayload)
+            ..remove('custom_id');
+          await supabase.from('profiles').upsert(fallbackPayload);
+        } catch (fallbackErr) {
+          final fbMsg = fallbackErr.toString().toLowerCase();
+          if (fbMsg.contains('23505') ||
+              fbMsg.contains('unique') ||
+              fbMsg.contains('duplicate')) {
+            throw const ProfileValidationException(
+              LocaleKeys.profilePhoneAlreadyTaken,
+              field: 'phone_number',
+            );
+          }
+          debugPrint('profiles fallback upsert warning: $fallbackErr');
+        }
       }
     }
 
     final updated = UserProfileModel.fromJson(profilePayload);
     await localStorage?.saveUserProfile(updated.toJson(), userId: user.id);
-    return updated;
+    return (profile: updated, emailChangeRequested: emailChanged);
+  }
+
+  static Future<UserProfileModel> updateUserProfile({
+    required String fullName,
+    String? customId,
+    String? phoneNumber,
+    String? email,
+    LocalStorageService? localStorage,
+  }) async {
+    final result = await updateUserProfileDetailed(
+      fullName: fullName,
+      customId: customId,
+      phoneNumber: phoneNumber,
+      email: email,
+      localStorage: localStorage,
+    );
+    return result.profile;
   }
 
   static Future<Map<String, dynamic>> linkTelegramAccountWithOtp({

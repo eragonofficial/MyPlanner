@@ -14,12 +14,12 @@ import 'bouncy_button.dart';
 import 'pulsing_badge.dart';
 import 'app_brand_logo.dart';
 import '../../features/feedback/widgets/feedback_dialog.dart';
-import '../../features/profile/widgets/profile_settings_dialog.dart';
 
 enum MainModule {
   planner,
   pomodoro,
   dashboard,
+  profile,
 }
 
 class AppDrawer extends StatelessWidget {
@@ -149,23 +149,8 @@ class AppDrawer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   onTap: () {
                     if (isLoggedIn) {
-                      if (isPermanentSidebar) {
-                        ProfileSettingsDialog.show(
-                          context,
-                          localStorage: localStorage,
-                          onProfileUpdated: onAuthChanged,
-                          onAccountDeleted: onSignOut,
-                        );
-                      } else {
-                        final rootCtx = Navigator.of(context).context;
-                        Navigator.of(context).pop();
-                        ProfileSettingsDialog.show(
-                          rootCtx,
-                          localStorage: localStorage,
-                          onProfileUpdated: onAuthChanged,
-                          onAccountDeleted: onSignOut,
-                        );
-                      }
+                      onSelectModule(MainModule.profile);
+                      _closeDrawerIfTemporary(context);
                     } else {
                       _openAuthScreen(context);
                     }
@@ -195,7 +180,7 @@ class AppDrawer extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   isLoggedIn
-                                      ? LocaleKeys.profileSettingsTitle.tr()
+                                      ? LocaleKeys.profileNavTitle.tr()
                                       : LocaleKeys.navSyncOffline.tr(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -213,8 +198,8 @@ class AppDrawer extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(left: 6),
                               child: Icon(
-                                Icons.edit_outlined,
-                                size: 17,
+                                Icons.person_outline_rounded,
+                                size: 18,
                                 color: colorScheme.primary,
                               ),
                             ),
@@ -338,12 +323,31 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
 
+                  // Personal Profile ("Shaxsiy profil")
+                  _staggerItem(
+                    3,
+                    _buildNavItem(
+                      context: context,
+                      icon: Icons.person_outline,
+                      title: LocaleKeys.profileNavTitle.tr(),
+                      isSelected: currentModule == MainModule.profile,
+                      onTap: () {
+                        if (isLoggedIn) {
+                          onSelectModule(MainModule.profile);
+                          _closeDrawerIfTemporary(context);
+                        } else {
+                          _openAuthScreen(context);
+                        }
+                      },
+                    ),
+                  ),
+
                   // Daily Reminder Settings Button
-                  _staggerItem(3, _buildDailyReminderTile(context)),
+                  _staggerItem(4, _buildDailyReminderTile(context)),
 
                   // Feedback & Suggestions Button
                   _staggerItem(
-                    4,
+                    5,
                     _buildNavItem(
                       context: context,
                       icon: Icons.rate_review_outlined,
@@ -365,7 +369,7 @@ class AppDrawer extends StatelessWidget {
 
                   // Theme Mode Selector Section (System / Light / Dark)
                   _staggerItem(
-                    5,
+                    6,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -403,7 +407,7 @@ class AppDrawer extends StatelessWidget {
 
                   // Language Selector Section
                   _staggerItem(
-                    6,
+                    7,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
