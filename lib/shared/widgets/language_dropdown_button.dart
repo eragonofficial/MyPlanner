@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../core/localization/language_manager.dart';
 import '../../core/localization/locale_keys.dart';
+import 'country_flag_badge.dart';
 
 /// Reusable dropdown button to switch between the 5 supported languages.
-/// Displays the active language clearly on the pill button and works
-/// seamlessly on both Android mobile and Web across Dark and Light modes.
+/// Displays a crisp vector country flag and active language label on both
+/// Android mobile and Web across Dark and Light modes.
 class LanguageDropdownButton extends StatefulWidget {
   final bool isExpanded;
   final bool showChevron;
@@ -87,7 +88,8 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
               height: 46,
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.12)
@@ -102,32 +104,10 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 28,
-                      height: 22,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? colorScheme.primary.withValues(alpha: 0.2)
-                            : colorScheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: isSelected
-                              ? colorScheme.primary.withValues(alpha: 0.45)
-                              : colorScheme.outlineVariant,
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        item.compactCode,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: isSelected
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                    CountryFlagBadge(
+                      languageCode: item.code,
+                      width: 24,
+                      height: 16,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -183,7 +163,8 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 : null,
           ),
           child: Row(
-            mainAxisSize: widget.isExpanded ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisSize:
+                widget.isExpanded ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: widget.isExpanded
                 ? MainAxisAlignment.spaceBetween
                 : MainAxisAlignment.center,
@@ -193,13 +174,19 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 children: [
                   Icon(
                     Icons.language_rounded,
-                    size: widget.compact ? 15 : 16,
+                    size: widget.compact ? 14 : 15,
                     color: _isOpen ? colorScheme.primary : iconColor,
+                  ),
+                  SizedBox(width: widget.compact ? 4 : 5),
+                  CountryFlagBadge(
+                    languageCode: currentLang.code,
+                    width: 18,
+                    height: 12,
                   ),
                   SizedBox(width: widget.compact ? 4 : 6),
                   ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: widget.isExpanded ? 170 : 104,
+                      maxWidth: widget.isExpanded ? 150 : 96,
                     ),
                     child: Text(
                       buttonText,
@@ -215,7 +202,8 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                   ),
                 ],
               ),
-              if (widget.showChevron && (!widget.compact || widget.isExpanded)) ...[
+              if (widget.showChevron &&
+                  (!widget.compact || widget.isExpanded)) ...[
                 if (!widget.isExpanded) const SizedBox(width: 4),
                 AnimatedRotation(
                   turns: _isOpen ? 0.5 : 0.0,

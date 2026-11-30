@@ -4,10 +4,11 @@ import '../../core/localization/language_manager.dart';
 import '../../core/localization/locale_keys.dart';
 import '../../core/theme/theme_controller.dart';
 
-/// Sleek 3-way theme mode switcher (**Auto (System)**, **Light**, **Dark**).
+/// Sleek 3-way theme mode switcher (**Avto / Tizim**, **Kunduzgi**, **Tungi**).
 /// Renders a labeled segmented bar in the Drawer/Sidebar (`compact: false`,
-/// `stacked: false`) and a compact 3-icon segmented bar in top `AppBar` /
-/// navigation headers (`compact: true` or `stacked: true`).
+/// `stacked: false`), a compact 3-icon bar (`compact: true`), or a vertically
+/// stacked header button with dropdown menu (`stacked: true`) displaying explicit
+/// left Material icons for every theme mode across Web and Android.
 class ThemeSwitcher extends StatelessWidget {
   final bool compact;
   final bool stacked;
@@ -18,23 +19,82 @@ class ThemeSwitcher extends StatelessWidget {
     this.stacked = false,
   });
 
-  List<({ThemeMode mode, IconData icon, String label})> _themeOptions() => [
+  List<({ThemeMode mode, String label})> _themeOptions() => [
         (
           mode: ThemeMode.system,
-          icon: Icons.brightness_auto_rounded,
           label: LocaleKeys.themeSystem.tr(),
         ),
         (
           mode: ThemeMode.light,
-          icon: Icons.light_mode_rounded,
           label: LocaleKeys.themeLight.tr(),
         ),
         (
           mode: ThemeMode.dark,
-          icon: Icons.dark_mode_rounded,
           label: LocaleKeys.themeDark.tr(),
         ),
       ];
+
+  String _activeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return LocaleKeys.themeLight.tr();
+      case ThemeMode.dark:
+        return LocaleKeys.themeDark.tr();
+      case ThemeMode.system:
+        return LocaleKeys.themeSystem.tr();
+    }
+  }
+
+  /// Uses literal `Icon(...)` calls so release icon tree-shaking keeps every
+  /// glyph intact on Web and Android.
+  Icon _buildModeIcon(
+    ThemeMode mode, {
+    required double size,
+    required Color color,
+  }) {
+    switch (mode) {
+      case ThemeMode.system:
+        return Icon(Icons.smartphone_rounded, size: size, color: color);
+      case ThemeMode.light:
+        return Icon(Icons.wb_sunny_rounded, size: size, color: color);
+      case ThemeMode.dark:
+        return Icon(Icons.nightlight_round, size: size, color: color);
+    }
+  }
+
+  List<PopupMenuEntry<ThemeMode>> _buildPopupMenuItems({
+    required ThemeMode currentMode,
+    required ColorScheme colorScheme,
+  }) {
+    return _themeOptions().map((opt) {
+      final isSelected = currentMode == opt.mode;
+      final itemColor =
+          isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant;
+
+      return PopupMenuItem<ThemeMode>(
+        value: opt.mode,
+        child: Row(
+          children: [
+            _buildModeIcon(opt.mode, size: 18, color: itemColor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                opt.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color:
+                      isSelected ? colorScheme.primary : colorScheme.onSurface,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check_rounded, size: 17, color: colorScheme.primary),
+          ],
+        ),
+      );
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +106,16 @@ class ThemeSwitcher extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: controller,
       builder: (context, currentMode, _) {
-        if (stacked || compact) {
+        if (stacked) {
+          return _buildStackedHeaderSwitcher(
+            controller: controller,
+            currentMode: currentMode,
+            colorScheme: colorScheme,
+            isVeryNarrow: isVeryNarrow,
+          );
+        }
+
+        if (compact) {
           return _buildCompactSegmentedBar(
             controller: controller,
             currentMode: currentMode,
@@ -61,6 +130,91 @@ class ThemeSwitcher extends StatelessWidget {
           colorScheme: colorScheme,
         );
       },
+    );
+  }
+
+  Widget _buildStackedHeaderSwitcher({
+    required ThemeController controller,
+    required ThemeMode currentMode,
+    required ColorScheme colorScheme,
+    required bool isVeryNarrow,
+  }) {
+    final activeLabel = _activeLabel(currentMode);
+
+    return PopupMenuButton<ThemeMode>(
+      tooltip: '${LocaleKeys.themeLabel.tr()}: $activeLabel',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      onSelected: controller.setThemeMode,
+      itemBuilder: (_) => _buildPopupMenuItems(
+        currentMode: currentMode,
+        colorScheme: colorScheme,
+      ),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isVeryNarrow ? 6 : 8,
+          vertical: 3,
+        ),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: colorScheme.outlineVariant, width: 1.0),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  LocaleKeys.themeLabel.tr(),
+                  style: TextStyle(
+                    fontSize: 9,
+                    height: 1.1,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 11,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildModeIcon(
+                  currentMode,
+                  size: 15,
+                  color: colorScheme.primary,
+                ),
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isVeryNarrow ? 44 : 68,
+                  ),
+                  child: Text(
+                    activeLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.1,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -114,11 +268,7 @@ class ThemeSwitcher extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          opt.icon,
-                          size: 16,
-                          color: itemColor,
-                        ),
+                        _buildModeIcon(opt.mode, size: 18, color: itemColor),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -192,11 +342,7 @@ class ThemeSwitcher extends StatelessWidget {
                           )
                         : null,
                   ),
-                  child: Icon(
-                    opt.icon,
-                    size: 16,
-                    color: iconColor,
-                  ),
+                  child: _buildModeIcon(opt.mode, size: 18, color: iconColor),
                 ),
               ),
             ),

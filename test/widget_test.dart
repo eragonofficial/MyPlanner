@@ -11,6 +11,7 @@ import 'package:my_planner_app/core/localization/locale_keys.dart';
 import 'package:my_planner_app/core/theme/app_theme.dart';
 import 'package:my_planner_app/core/theme/theme_controller.dart';
 import 'package:my_planner_app/shared/widgets/app_drawer.dart';
+import 'package:my_planner_app/shared/widgets/country_flag_badge.dart';
 import 'package:my_planner_app/shared/widgets/language_dropdown_button.dart';
 import 'package:my_planner_app/shared/widgets/theme_switcher.dart';
 
@@ -32,6 +33,8 @@ void main() {
         LocaleKeys.profileAccountActions: 'Hisob boshqaruvi',
         LocaleKeys.dailyReminderTitle: 'Bildirishnomalar',
         LocaleKeys.contactPhoneLabel: 'Aloqa uchun',
+        LocaleKeys.footerCreatedBy: 'Muallif va dasturchi: eragon_teacher',
+        LocaleKeys.themeSystem: 'Avto / Tizim',
       },
       'assets/translations/uz-Cyrl.json': {
         LocaleKeys.profileNavTitle: 'Шахсий профиль',
@@ -46,6 +49,8 @@ void main() {
         LocaleKeys.profileAccountActions: 'Ҳисоб бошқаруви',
         LocaleKeys.dailyReminderTitle: 'Билдиришномалар',
         LocaleKeys.contactPhoneLabel: 'Алоқа учун',
+        LocaleKeys.footerCreatedBy: 'Муаллиф ва дастурчи: eragon_teacher',
+        LocaleKeys.themeSystem: 'Авто / Тизим',
       },
       'assets/translations/ru.json': {
         LocaleKeys.profileNavTitle: 'Профиль',
@@ -60,6 +65,7 @@ void main() {
         LocaleKeys.profileAccountActions: 'Управление аккаунтом',
         LocaleKeys.dailyReminderTitle: 'Уведомления',
         LocaleKeys.contactPhoneLabel: 'Телефон поддержки',
+        LocaleKeys.footerCreatedBy: 'Автор и разработчик: eragon_teacher',
       },
       'assets/translations/en.json': {
         LocaleKeys.profileNavTitle: 'Profile',
@@ -74,6 +80,7 @@ void main() {
         LocaleKeys.profileAccountActions: 'Account Actions',
         LocaleKeys.dailyReminderTitle: 'Notifications',
         LocaleKeys.contactPhoneLabel: 'Phone Support',
+        LocaleKeys.footerCreatedBy: 'Created & Developed by eragon_teacher',
       },
       'assets/translations/ko.json': {
         LocaleKeys.profileNavTitle: '프로필',
@@ -88,6 +95,7 @@ void main() {
         LocaleKeys.profileAccountActions: '계정 관리',
         LocaleKeys.dailyReminderTitle: '알림',
         LocaleKeys.contactPhoneLabel: '전화 문의',
+        LocaleKeys.footerCreatedBy: '제작 및 개발: eragon_teacher',
       },
     };
 
@@ -169,23 +177,49 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    // Active language displays on button and body uses uz-Latn translations.
+    // Active language displays on button with crisp flag and body uses uz-Latn translations.
+    expect(find.byType(CountryFlagBadge), findsOneWidget);
     expect(find.text("O'zbekcha"), findsOneWidget);
     expect(find.text('Shaxsiy profil'), findsOneWidget);
     expect(find.text('Tashlangan rejalar'), findsOneWidget);
     expect(find.text('Bildirishnomalar'), findsOneWidget);
 
-    // Open dropdown menu -> all 5 explicit options appear.
+    // Open dropdown menu -> all 5 explicit options with vector flags appear.
     await tester.tap(find.byType(LanguageDropdownButton));
     await tester.pumpAndSettle();
 
+    expect(find.byType(CountryFlagBadge), findsNWidgets(6));
     expect(find.text("O'zbekcha (Lotin)"), findsOneWidget);
     expect(find.text('Ўзбекча (Кирилл)'), findsOneWidget);
     expect(find.text('Русский'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('한국어'), findsOneWidget);
 
-    // Select Russian -> entire UI updates immediately.
+    // Switch through Russian -> English -> Korean -> Uzbek Cyrillic and verify flags & translations persist.
+    final transitions = <({String menuText, String buttonText, String profileTitle})>[
+      (menuText: 'Русский', buttonText: 'Русский', profileTitle: 'Профиль'),
+      (menuText: 'English', buttonText: 'English', profileTitle: 'Profile'),
+      (menuText: '한국어', buttonText: '한국어', profileTitle: '프로필'),
+      (menuText: 'Ўзбекча (Кирилл)', buttonText: 'Ўзбекча', profileTitle: 'Шахсий профиль'),
+    ];
+
+    for (final step in transitions) {
+      await tester.tap(find.text(step.menuText));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+
+      expect(find.byType(CountryFlagBadge), findsOneWidget);
+      expect(find.text(step.buttonText), findsOneWidget);
+      expect(find.text(step.profileTitle), findsOneWidget);
+
+      await tester.tap(find.byType(LanguageDropdownButton));
+      await tester.pumpAndSettle();
+    }
+
     await tester.tap(find.text('Русский'));
     await tester.pump();
     await tester.runAsync(() async {
@@ -278,7 +312,7 @@ void main() {
     expect(profileY, greaterThan(notifY));
   });
 
-  testWidgets('ThemeSwitcher renders 3 explicit icons right of LanguageDropdownButton and updates ThemeController', (
+  testWidgets('ThemeSwitcher renders explicit left icons in header, menu, and compact bar and survives language switching', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -335,36 +369,117 @@ void main() {
     final themeX = tester.getTopLeft(appBarThemeSwitcher).dx;
     expect(themeX, greaterThan(langX));
 
-    // All 3 explicit icons appear in both stacked and compact switchers with size 16 and non-null color.
+    // Compact switcher renders all 3 explicit icons (size 18, non-null color).
     for (final iconData in [
-      Icons.brightness_auto_rounded,
-      Icons.light_mode_rounded,
-      Icons.dark_mode_rounded,
+      Icons.smartphone_rounded,
+      Icons.wb_sunny_rounded,
+      Icons.nightlight_round,
     ]) {
-      final matches = tester.widgetList<Icon>(find.byIcon(iconData)).toList();
-      expect(matches.length, 2, reason: 'Expected $iconData in stacked and compact switchers');
-      for (final icon in matches) {
-        expect(icon.size, 16);
-        expect(icon.color, isNotNull);
-      }
+      final compactMatches = tester.widgetList<Icon>(
+        find.descendant(
+          of: find.byWidgetPredicate((w) => w is ThemeSwitcher && w.compact),
+          matching: find.byIcon(iconData),
+        ),
+      );
+      expect(compactMatches.length, 1);
+      expect(compactMatches.first.size, 18);
+      expect(compactMatches.first.color, isNotNull);
     }
 
-    // Tooltips use exact uz-Latn labels.
-    expect(find.byTooltip('Avto (Tizim)'), findsNWidgets(2));
-    expect(find.byTooltip('Kunduzgi'), findsNWidgets(2));
-    expect(find.byTooltip('Tungi'), findsNWidgets(2));
+    // Header stacked switcher renders active system icon left of "Avto / Tizim" label.
+    final headerSystemIcon = find.descendant(
+      of: appBarThemeSwitcher,
+      matching: find.byIcon(Icons.smartphone_rounded),
+    );
+    expect(headerSystemIcon, findsOneWidget);
+    expect(
+      tester.getTopLeft(headerSystemIcon).dx,
+      lessThan(
+        tester.getTopLeft(
+          find.descendant(
+            of: appBarThemeSwitcher,
+            matching: find.text('Avto / Tizim'),
+          ),
+        ).dx,
+      ),
+    );
 
-    // Tapping Light, Dark, and System updates ThemeController immediately.
-    await tester.tap(find.byIcon(Icons.light_mode_rounded).first);
+    // Open Theme Mode dropdown menu -> verify explicit 18px left icons beside each label.
+    await tester.tap(appBarThemeSwitcher);
+    await tester.pumpAndSettle();
+
+    final menuExpectations = <({IconData icon, String label})>[
+      (icon: Icons.smartphone_rounded, label: 'Avto / Tizim'),
+      (icon: Icons.wb_sunny_rounded, label: 'Kunduzgi'),
+      (icon: Icons.nightlight_round, label: 'Tungi'),
+    ];
+
+    for (final item in menuExpectations) {
+      final popupMenuItem = find.ancestor(
+        of: find.text(item.label),
+        matching: find.byType(PopupMenuItem<ThemeMode>),
+      );
+      expect(popupMenuItem, findsOneWidget);
+      final menuIconFinder = find.descendant(
+        of: popupMenuItem,
+        matching: find.byIcon(item.icon),
+      );
+      expect(menuIconFinder, findsOneWidget);
+      final iconWidget = tester.widget<Icon>(menuIconFinder);
+      expect(iconWidget.size, 18);
+      expect(iconWidget.color, isNotNull);
+      expect(
+        tester.getTopLeft(menuIconFinder).dx,
+        lessThan(
+          tester.getTopLeft(
+            find.descendant(of: popupMenuItem, matching: find.text(item.label)),
+          ).dx,
+        ),
+      );
+    }
+
+    // Selecting Light, Dark, and System updates ThemeController cleanly.
+    await tester.tap(find.text('Kunduzgi'));
     await tester.pumpAndSettle();
     expect(themeController.value, ThemeMode.light);
 
-    await tester.tap(find.byIcon(Icons.dark_mode_rounded).first);
+    await tester.tap(appBarThemeSwitcher);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tungi'));
     await tester.pumpAndSettle();
     expect(themeController.value, ThemeMode.dark);
 
-    await tester.tap(find.byIcon(Icons.brightness_auto_rounded).first);
+    await tester.tap(appBarThemeSwitcher);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Avto / Tizim'));
     await tester.pumpAndSettle();
     expect(themeController.value, ThemeMode.system);
+
+    // Switching language to Russian preserves icons & flag and updates label.
+    await tester.tap(find.byType(LanguageDropdownButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Русский'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.byType(CountryFlagBadge), findsOneWidget);
+    expect(
+      find.descendant(
+        of: appBarThemeSwitcher,
+        matching: find.byIcon(Icons.smartphone_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: appBarThemeSwitcher,
+        matching: find.text('Авто / Система'),
+      ),
+      findsOneWidget,
+    );
   });
 }
