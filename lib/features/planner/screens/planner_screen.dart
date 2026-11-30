@@ -833,10 +833,10 @@ class PlannerScreen extends StatelessWidget {
                 padding: EdgeInsets.only(right: isVeryNarrow ? 4 : 6),
                 child: Center(
                   child: LanguageDropdownButton(
-                    compact: screenWidth < 400,
-                    showChevron: screenWidth >= 440,
+                    compact: screenWidth < 380,
+                    showChevron: screenWidth >= 420,
                     padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth < 400 ? 7 : 9,
+                      horizontal: screenWidth < 380 ? 7 : 9,
                       vertical: 5,
                     ),
                   ),

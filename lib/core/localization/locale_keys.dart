@@ -271,6 +271,7 @@ class LocaleKeys {
   static const String footerContactTitle = 'footer_contact_title';
   static const String footerTelegramSupport = 'footer_telegram_support';
   static const String footerEmailContact = 'footer_email_contact';
+  static const String contactPhoneLabel = 'contact_phone_label';
   static const String footerCreatedBy = 'footer_created_by';
   static const String footerRights = 'footer_rights';
 

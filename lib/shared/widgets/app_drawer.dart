@@ -636,13 +636,17 @@ class AppDrawer extends StatelessWidget {
           width: 1,
         ),
       ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-        ),
-        child: ExpansionTile(
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+          ),
+          child: ExpansionTile(
           initiallyExpanded: true,
           maintainState: true,
           leading: Icon(
@@ -735,6 +739,7 @@ class AppDrawer extends StatelessWidget {
             ),
             const SizedBox(height: 6),
           ],
+        ),
         ),
       ),
     );
@@ -909,8 +914,12 @@ class AppDrawer extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: ListTile(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             leading: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -966,6 +975,7 @@ class AppDrawer extends StatelessWidget {
                     ),
                   )
                 : null,
+            ),
           ),
         ),
       ),

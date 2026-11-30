@@ -8,7 +8,7 @@ import 'locale_keys.dart';
 /// Cache-busting Web translation loader that bypasses stale 1-year immutable
 /// HTTP caches on existing browsers while falling back to the bundled asset loader.
 class WebSafeRootBundleAssetLoader extends RootBundleAssetLoader {
-  static const String _translationsVersion = '20261130v2';
+  static const String _translationsVersion = '20261130v4';
 
   const WebSafeRootBundleAssetLoader();
 

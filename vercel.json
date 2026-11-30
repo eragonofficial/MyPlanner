@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(js|mjs|wasm|otf|ttf|woff|woff2|png|jpg|jpeg|webp|svg|ico|mp3|m4a)",
+      "source": "/(.*)\\.(otf|ttf|woff|woff2|png|jpg|jpeg|webp|svg|ico|mp3|m4a)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -111,6 +111,24 @@
     },
     {
       "source": "/assets/AssetManifest(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/FontManifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/flutter.js",
       "headers": [
         {
           "key": "Cache-Control",

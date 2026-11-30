@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../core/constants/support_contacts.dart';
+import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/responsive.dart';
@@ -188,6 +190,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
 
   @override
   Widget build(BuildContext context) {
+    LanguageManager.watchLocale(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isAuthenticated = SupabaseService.isAuthenticated;
@@ -571,8 +574,148 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 18),
+                Divider(color: inputBorder, height: 1),
+                const SizedBox(height: 14),
+                _buildDirectSupportSection(context, colorScheme),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDirectSupportSection(
+    BuildContext context,
+    ColorScheme colorScheme,
+  ) {
+    final channels = [
+      (
+        icon: Icons.send_rounded,
+        color: colorScheme.primary,
+        label: LocaleKeys.footerTelegramSupport.tr(),
+        value: SupportContacts.telegramHandle,
+        onTap: SupportContacts.openTelegram,
+      ),
+      (
+        icon: Icons.email_outlined,
+        color: colorScheme.secondary,
+        label: LocaleKeys.footerEmailContact.tr(),
+        value: SupportContacts.emailAddress,
+        onTap: SupportContacts.openEmail,
+      ),
+      (
+        icon: Icons.phone_outlined,
+        color: colorScheme.primary,
+        label: LocaleKeys.contactPhoneLabel.tr(),
+        value: SupportContacts.phoneDisplay,
+        onTap: SupportContacts.openPhone,
+      ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.support_agent_rounded,
+                size: 16,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  LocaleKeys.footerContactTitle.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < channels.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _buildSupportChannelRow(
+              colorScheme: colorScheme,
+              icon: channels[i].icon,
+              accentColor: channels[i].color,
+              label: channels[i].label,
+              value: channels[i].value,
+              onTap: channels[i].onTap,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportChannelRow({
+    required ColorScheme colorScheme,
+    required IconData icon,
+    required Color accentColor,
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: accentColor),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 14,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
       ),

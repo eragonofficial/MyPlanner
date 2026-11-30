@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/support_contacts.dart';
 import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
@@ -637,125 +638,6 @@ class _LandingPageState extends State<LandingPage>
     );
   }
 
-  void _showSupportContactDialog(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: colorScheme.secondary.withValues(alpha: 0.4)),
-        ),
-        title: Row(
-          children: [
-            Icon(Icons.support_agent_rounded, color: colorScheme.secondary, size: 22),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                LocaleKeys.footerContactTitle.tr(),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildContactDetailRow(
-              context: ctx,
-              icon: Icons.send_rounded,
-              color: colorScheme.primary,
-              label: LocaleKeys.footerTelegramSupport.tr(),
-              value: '@my_planner_support',
-            ),
-            const SizedBox(height: 12),
-            _buildContactDetailRow(
-              context: ctx,
-              icon: Icons.email_outlined,
-              color: colorScheme.secondary,
-              label: LocaleKeys.footerEmailContact.tr(),
-              value: 'support@my-planner.uz',
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              LocaleKeys.cancel.tr(),
-              style: TextStyle(color: colorScheme.onSurfaceVariant),
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              FeedbackDialog.show(context);
-            },
-            icon: const Icon(Icons.rate_review_outlined, size: 16),
-            label: Text(
-              LocaleKeys.feedbackTitle.tr(),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colorScheme.primary,
-              foregroundColor: colorScheme.onPrimary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContactDetailRow({
-    required BuildContext context,
-    required IconData icon,
-    required Color color,
-    required String label,
-    required String value,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
-                ),
-                SelectableText(
-                  value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFooterLink({
     required BuildContext context,
     required IconData icon,
@@ -902,14 +784,20 @@ class _LandingPageState extends State<LandingPage>
         _buildFooterLink(
           context: context,
           icon: Icons.send_rounded,
-          label: '${LocaleKeys.footerTelegramSupport.tr()} (@my_planner_support)',
-          onTap: () => _showSupportContactDialog(context),
+          label: '${LocaleKeys.footerTelegramSupport.tr()} (${SupportContacts.telegramHandle})',
+          onTap: SupportContacts.openTelegram,
         ),
         _buildFooterLink(
           context: context,
           icon: Icons.email_outlined,
-          label: '${LocaleKeys.footerEmailContact.tr()} (support@my-planner.uz)',
-          onTap: () => _showSupportContactDialog(context),
+          label: '${LocaleKeys.footerEmailContact.tr()} (${SupportContacts.emailAddress})',
+          onTap: SupportContacts.openEmail,
+        ),
+        _buildFooterLink(
+          context: context,
+          icon: Icons.phone_outlined,
+          label: '${LocaleKeys.contactPhoneLabel.tr()} (${SupportContacts.phoneDisplay})',
+          onTap: SupportContacts.openPhone,
         ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
