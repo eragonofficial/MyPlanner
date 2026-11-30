@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Custom-painted crisp vector country flag badge so real colorful flags render
-/// consistently on Windows, Web CanvasKit/HTML, and Android without relying on
-/// OS emoji fonts.
+/// Convenience alias matching `CountryFlagWidget`.
+typedef CountryFlagWidget = CountryFlagBadge;
+
+/// Custom-painted crisp vector country flag badge (`26x18` default) so real
+/// colorful flags render consistently on Windows, Web CanvasKit/HTML, and
+/// Android without relying on OS emoji fonts.
 class CountryFlagBadge extends StatelessWidget {
   final String languageCode;
   final double width;
@@ -11,24 +14,24 @@ class CountryFlagBadge extends StatelessWidget {
   const CountryFlagBadge({
     super.key,
     required this.languageCode,
-    this.width = 24,
-    this.height = 16,
+    this.width = 26,
+    this.height = 18,
   });
 
   @override
   Widget build(BuildContext context) {
     final borderColor =
-        Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.75);
+        Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.8);
 
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(3.5),
-        border: Border.all(color: borderColor, width: 0.7),
+        borderRadius: BorderRadius.circular(4.0),
+        border: Border.all(color: borderColor, width: 0.75),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(3.0),
+        borderRadius: BorderRadius.circular(3.5),
         child: CustomPaint(
           size: Size(width, height),
           painter: _CountryFlagPainter(languageCode),
@@ -99,35 +102,31 @@ class _CountryFlagPainter extends CustomPainter {
     );
 
     // White crescent in the top-left canton
-    final cRadius = bandH * 0.33;
-    final cCenter = Offset(w * 0.16, bandH * 0.5);
+    final cRadius = bandH * 0.34;
+    final cCenter = Offset(w * 0.145, bandH * 0.5);
     canvas.drawCircle(cCenter, cRadius, Paint()..color = white);
     canvas.drawCircle(
-      Offset(cCenter.dx + cRadius * 0.38, cCenter.dy),
+      Offset(cCenter.dx + cRadius * 0.4, cCenter.dy),
       cRadius * 0.82,
       Paint()..color = skyBlue,
     );
 
-    // Compact rows of white stars beside the crescent
+    // 12 white stars arranged in 3-4-5 rows beside the crescent
     final starPaint = Paint()..color = white;
-    final starR = (bandH * 0.085).clamp(0.45, 1.4);
-    for (int col = 0; col < 3; col++) {
-      canvas.drawCircle(
-        Offset(w * (0.29 + col * 0.06), bandH * 0.27),
-        starR,
-        starPaint,
-      );
-      canvas.drawCircle(
-        Offset(w * (0.26 + col * 0.06), bandH * 0.50),
-        starR,
-        starPaint,
-      );
-      canvas.drawCircle(
-        Offset(w * (0.24 + col * 0.06), bandH * 0.73),
-        starR,
-        starPaint,
-      );
+    final starR = (bandH * 0.078).clamp(0.45, 1.3);
+    void drawStarRow(int count, double startX, double yFraction) {
+      for (int i = 0; i < count; i++) {
+        canvas.drawCircle(
+          Offset(w * (startX + i * 0.045), bandH * yFraction),
+          starR,
+          starPaint,
+        );
+      }
     }
+
+    drawStarRow(3, 0.31, 0.24);
+    drawStarRow(4, 0.265, 0.50);
+    drawStarRow(5, 0.22, 0.76);
   }
 
   void _paintRussiaFlag(Canvas canvas, Size size) {
@@ -178,11 +177,19 @@ class _CountryFlagPainter extends CustomPainter {
     final whiteCrossW = w * 0.24;
     final whiteCrossH = h * 0.34;
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: whiteCrossH),
+      Rect.fromCenter(
+        center: Offset(w / 2, h / 2),
+        width: w,
+        height: whiteCrossH,
+      ),
       Paint()..color = white,
     );
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(w / 2, h / 2), width: whiteCrossW, height: h),
+      Rect.fromCenter(
+        center: Offset(w / 2, h / 2),
+        width: whiteCrossW,
+        height: h,
+      ),
       Paint()..color = white,
     );
 
@@ -190,11 +197,19 @@ class _CountryFlagPainter extends CustomPainter {
     final redCrossW = w * 0.14;
     final redCrossH = h * 0.20;
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: redCrossH),
+      Rect.fromCenter(
+        center: Offset(w / 2, h / 2),
+        width: w,
+        height: redCrossH,
+      ),
       Paint()..color = red,
     );
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(w / 2, h / 2), width: redCrossW, height: h),
+      Rect.fromCenter(
+        center: Offset(w / 2, h / 2),
+        width: redCrossW,
+        height: h,
+      ),
       Paint()..color = red,
     );
   }
@@ -206,7 +221,7 @@ class _CountryFlagPainter extends CustomPainter {
 
     canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFFFFFFF));
 
-    // Subtle dark corner trigrams
+    // Four black corner trigrams
     final trigramPaint = Paint()
       ..color = const Color(0xFF111827)
       ..strokeWidth = (h * 0.08).clamp(0.8, 2.0)

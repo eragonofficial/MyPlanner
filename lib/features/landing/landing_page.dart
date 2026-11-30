@@ -150,7 +150,6 @@ class _LandingPageState extends State<LandingPage>
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isMobile = Responsive.isMobile(context);
     final isVeryNarrow = screenWidth < 400;
-    final showFeedbackText = screenWidth >= 600;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -197,37 +196,6 @@ class _LandingPageState extends State<LandingPage>
                   ],
                 ),
               ),
-
-              // Feedback Button (footer retains full access on ultra-narrow widths)
-              if (showFeedbackText)
-                TextButton.icon(
-                  onPressed: () => FeedbackDialog.show(context),
-                  icon: Icon(
-                    Icons.rate_review_outlined,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  label: Text(
-                    LocaleKeys.feedbackTitle.tr(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )
-              else if (!isVeryNarrow)
-                IconButton(
-                  onPressed: () => FeedbackDialog.show(context),
-                  tooltip: LocaleKeys.feedbackTitle.tr(),
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.rate_review_outlined,
-                    size: 18,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              SizedBox(width: isVeryNarrow ? 4 : 8),
 
               // Language Selector shifted left beside Theme Switcher
               LanguageDropdownButton(

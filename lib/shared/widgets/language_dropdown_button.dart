@@ -104,10 +104,10 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                 ),
                 child: Row(
                   children: [
-                    CountryFlagBadge(
+                    CountryFlagWidget(
                       languageCode: item.code,
-                      width: 24,
-                      height: 16,
+                      width: 26,
+                      height: 18,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -178,10 +178,10 @@ class _LanguageDropdownButtonState extends State<LanguageDropdownButton> {
                     color: _isOpen ? colorScheme.primary : iconColor,
                   ),
                   SizedBox(width: widget.compact ? 4 : 5),
-                  CountryFlagBadge(
+                  CountryFlagWidget(
                     languageCode: currentLang.code,
-                    width: 18,
-                    height: 12,
+                    width: 22,
+                    height: 15,
                   ),
                   SizedBox(width: widget.compact ? 4 : 6),
                   ConstrainedBox(

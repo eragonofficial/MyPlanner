@@ -240,9 +240,27 @@
       window.addEventListener('flutter-first-frame', hideSplash, { once: true });
       // Fallback safety in case event fired before listener or slow cold boot
       setTimeout(hideSplash, 15000);
+
+      // One-time cleanup of stale service worker / CacheStorage caches on version bump
+      try {
+        var ver = '20261130v7';
+        if (window.localStorage && localStorage.getItem('mp_build_ver') !== ver) {
+          localStorage.setItem('mp_build_ver', ver);
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister(); });
+            });
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (k) { caches.delete(k); });
+            });
+          }
+        }
+      } catch (_) {}
     })();
   </script>
 
-  <script src="flutter_bootstrap.js?v=20261130v6" async></script>
+  <script src="flutter_bootstrap.js?v=20261130v7" async></script>
 </body>
 </html>

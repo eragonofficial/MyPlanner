@@ -19,7 +19,6 @@ import '../widgets/note_card.dart';
 import '../widgets/trash_note_card.dart';
 import '../widgets/add_edit_note_dialog.dart';
 import 'yearly_dashboard_screen.dart';
-import '../../feedback/widgets/feedback_dialog.dart';
 import '../../profile/profile_screen.dart';
 
 class PlannerScreen extends StatelessWidget {
@@ -861,13 +860,6 @@ class PlannerScreen extends StatelessWidget {
                       ),
                     );
                   },
-                ),
-              // Feedback shortcut button on wide viewports
-              if (screenWidth >= 700)
-                IconButton(
-                  icon: Icon(Icons.rate_review_outlined, color: colorScheme.onSurfaceVariant, size: 21),
-                  tooltip: LocaleKeys.feedbackTitle.tr(),
-                  onPressed: () => FeedbackDialog.show(context),
                 ),
               // Personal Profile shortcut button on Tablet & Desktop
               if (screenWidth >= 600)

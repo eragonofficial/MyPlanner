@@ -177,18 +177,26 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    // Active language displays on button with crisp flag and body uses uz-Latn translations.
-    expect(find.byType(CountryFlagBadge), findsOneWidget);
+    // Active language displays on button with 22x15 crisp flag and body uses uz-Latn translations.
+    final buttonFlags = tester.widgetList<CountryFlagWidget>(find.byType(CountryFlagWidget)).toList();
+    expect(buttonFlags.length, 1);
+    expect(buttonFlags.first.width, 22);
+    expect(buttonFlags.first.height, 15);
     expect(find.text("O'zbekcha"), findsOneWidget);
     expect(find.text('Shaxsiy profil'), findsOneWidget);
     expect(find.text('Tashlangan rejalar'), findsOneWidget);
     expect(find.text('Bildirishnomalar'), findsOneWidget);
 
-    // Open dropdown menu -> all 5 explicit options with vector flags appear.
+    // Open dropdown menu -> all 5 explicit options with 26x18 vector flags appear.
     await tester.tap(find.byType(LanguageDropdownButton));
     await tester.pumpAndSettle();
 
-    expect(find.byType(CountryFlagBadge), findsNWidgets(6));
+    final allFlags = tester.widgetList<CountryFlagWidget>(find.byType(CountryFlagWidget)).toList();
+    expect(allFlags.length, 6);
+    expect(
+      allFlags.where((f) => f.width == 26 && f.height == 18).length,
+      5,
+    );
     expect(find.text("O'zbekcha (Lotin)"), findsOneWidget);
     expect(find.text('Ўзбекча (Кирилл)'), findsOneWidget);
     expect(find.text('Русский'), findsOneWidget);

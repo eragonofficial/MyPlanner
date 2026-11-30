@@ -2,7 +2,7 @@
 {{flutter_build_config}}
 
 const _rawSwVersion = {{flutter_service_worker_version}};
-const _buildCacheVersion = _rawSwVersion || "20261130v6";
+const _buildCacheVersion = _rawSwVersion || "20261130v7";
 
 if (typeof window.fetch === "function") {
   const _nativeFetch = window.fetch.bind(window);
