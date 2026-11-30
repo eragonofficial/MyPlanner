@@ -121,7 +121,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBg,
-      cardColor: AppColors.lightBgCard,
+      cardColor: AppColors.lightCardTranslucent,
       dividerColor: AppColors.lightBorder,
       colorScheme: scheme,
       textTheme: const TextTheme(
@@ -146,7 +146,7 @@ class AppTheme {
         elevation: 16,
       ),
       cardTheme: CardThemeData(
-        color: AppColors.lightBgCard,
+        color: AppColors.lightCardTranslucent,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

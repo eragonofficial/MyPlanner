@@ -81,7 +81,7 @@ class _InteractiveGlassCardState extends State<InteractiveGlassCard> {
             decoration: BoxDecoration(
               color: isDark
                   ? colorScheme.surface.withValues(alpha: 0.88)
-                  : colorScheme.surface,
+                  : Colors.white.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(widget.borderRadius),
               border: Border.all(
                 color: _isHovered

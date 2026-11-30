@@ -5,8 +5,9 @@ class AppColors {
   static const Color darkBg = Color(0xFF0B1215);
   static const Color darkBgSecondary = Color(0xFF162229);
   static const Color darkBgCard = Color(0xFF162229);
-  static const Color lightBg = Color(0xFFF8FAFC);
+  static const Color lightBg = Color(0xFFF4F9FC);
   static const Color lightBgCard = Color(0xFFFFFFFF);
+  static const Color lightCardTranslucent = Color(0xC7FFFFFF);
   static const Color lightBorder = Color(0xFFE2E8F0);
   static const Color primaryBlueLight = Color(0xFF0284C7);
   static const Color glassSurface = Color(0x1AFFFFFF);

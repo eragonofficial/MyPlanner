@@ -8,7 +8,7 @@ import '../../core/localization/locale_keys.dart';
 import '../../core/services/local_storage_service.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/utils/responsive.dart';
-import '../../shared/widgets/animated_aurora_background.dart';
+import '../../shared/widgets/animated_ambient_background.dart';
 import '../../shared/widgets/app_brand_logo.dart';
 import '../../shared/widgets/theme_switcher.dart';
 import '../auth/screens/auth_screen.dart';
@@ -636,9 +636,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return PopScope(
       canPop: !_isDeleting,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        appBar: AppBar(
+      child: AnimatedAmbientBackground(
+        intensity: 0.9,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
           automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
           leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
               ? IconButton(
@@ -671,9 +673,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         ),
-        body: AnimatedAuroraBackground(
-          intensity: 0.75,
-          child: SafeArea(
+        body: SafeArea(
             child: !isLoggedIn
                 ? Center(
                     child: SingleChildScrollView(
@@ -683,7 +683,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: colorScheme.surface,
+                            color: isDark
+                                ? colorScheme.surface
+                                : Colors.white.withValues(alpha: 0.78),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: colorScheme.outlineVariant,
@@ -789,7 +791,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(20),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.surface,
+                                      color: isDark
+                                          ? colorScheme.surface
+                                          : Colors.white.withValues(alpha: 0.78),
                                       gradient: isDark
                                           ? LinearGradient(
                                               colors: [
@@ -1258,7 +1262,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(18),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.surface,
+                                      color: isDark
+                                          ? colorScheme.surface
+                                          : Colors.white.withValues(alpha: 0.78),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isTelegramLinked
@@ -1394,7 +1400,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(18),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.surface,
+                                      color: isDark
+                                          ? colorScheme.surface
+                                          : Colors.white.withValues(alpha: 0.78),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: colorScheme.outlineVariant,

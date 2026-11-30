@@ -6,7 +6,7 @@ import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
 import '../../../shared/widgets/theme_switcher.dart';
-import '../../../shared/widgets/animated_aurora_background.dart';
+import '../../../shared/widgets/animated_ambient_background.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
@@ -123,17 +123,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
         final isCompactHeight = size.height < 680;
         final isVeryNarrow = size.width < 360;
 
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          body: AnimatedAuroraBackground(
-            intensity: 0.9,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: isDark
-                    ? AppColors.darkNatureGradient
-                    : AppColors.lightNatureGradient,
-              ),
-              child: SafeArea(
+        return AnimatedAmbientBackground(
+          intensity: 0.9,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
                 child: Column(
                   children: [
                     // Top App Bar with Drawer button, Title, Theme Switcher, and Language Dropdown
@@ -374,8 +368,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 ),
               ),
             ),
-          ),
-        );
+          );
       },
     );
   }

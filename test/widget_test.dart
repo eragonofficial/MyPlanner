@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:my_planner_app/core/localization/language_manager.dart';
 import 'package:my_planner_app/core/localization/locale_keys.dart';
 import 'package:my_planner_app/core/theme/app_theme.dart';
 import 'package:my_planner_app/core/theme/theme_controller.dart';
+import 'package:my_planner_app/shared/widgets/animated_ambient_background.dart';
 import 'package:my_planner_app/shared/widgets/app_drawer.dart';
 import 'package:my_planner_app/shared/widgets/country_flag_badge.dart';
 import 'package:my_planner_app/shared/widgets/language_dropdown_button.dart';
@@ -490,4 +492,49 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'AnimatedAmbientBackground renders Light & Dark themes and reacts to pointer movement',
+    (tester) async {
+      Widget buildHarness(ThemeMode mode) {
+        return MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: mode,
+          home: const Scaffold(
+            backgroundColor: Colors.transparent,
+            body: AnimatedAmbientBackground(
+              child: Center(child: Text('Ambient Test Child')),
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildHarness(ThemeMode.light));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AnimatedAmbientBackground), findsOneWidget);
+      expect(find.text('Ambient Test Child'), findsOneWidget);
+
+      final mouseGesture = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouseGesture.addPointer(location: Offset.zero);
+      addTearDown(mouseGesture.removePointer);
+      await mouseGesture.moveTo(const Offset(240, 180));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Ambient Test Child'), findsOneWidget);
+
+      await tester.pumpWidget(buildHarness(ThemeMode.dark));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.drag(
+        find.byType(AnimatedAmbientBackground),
+        const Offset(80, 40),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(AnimatedAmbientBackground), findsOneWidget);
+      expect(find.text('Ambient Test Child'), findsOneWidget);
+    },
+  );
 }

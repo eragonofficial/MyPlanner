@@ -256,7 +256,9 @@ class _InteractiveTryLiveWidgetState extends State<InteractiveTryLiveWidget>
     return Container(
       constraints: const BoxConstraints(maxWidth: 820),
       decoration: BoxDecoration(
-        color: isDark ? colorScheme.surface.withValues(alpha: 0.92) : colorScheme.surface,
+        color: isDark
+            ? colorScheme.surface.withValues(alpha: 0.92)
+            : Colors.white.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: colorScheme.primary.withValues(alpha: 0.35),

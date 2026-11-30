@@ -5,7 +5,7 @@ import '../../../core/constants/support_contacts.dart';
 import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
-import 'widgets/aurora_particle_background.dart';
+import '../../../shared/widgets/animated_ambient_background.dart';
 import 'widgets/interactive_glass_card.dart';
 import 'widgets/interactive_try_live_widget.dart';
 import 'widgets/shimmer_cta_button.dart';
@@ -76,11 +76,10 @@ class _LandingPageState extends State<LandingPage>
   Widget build(BuildContext context) {
     LanguageManager.watchLocale(context);
     final isDesktop = Responsive.isDesktop(context);
-    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: AuroraParticleBackground(
+      backgroundColor: Colors.transparent,
+      body: AnimatedAmbientBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -162,7 +161,7 @@ class _LandingPageState extends State<LandingPage>
       decoration: BoxDecoration(
         color: isDark
             ? colorScheme.surface.withValues(alpha: 0.88)
-            : colorScheme.surface.withValues(alpha: 0.94),
+            : Colors.white.withValues(alpha: 0.78),
         border: Border(
           bottom: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
         ),
@@ -501,7 +500,7 @@ class _LandingPageState extends State<LandingPage>
       margin: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
       padding: EdgeInsets.all(isMobile ? 24 : 36),
       decoration: BoxDecoration(
-        color: isDark ? null : colorScheme.surface,
+        color: isDark ? null : Colors.white.withValues(alpha: 0.78),
         gradient: LinearGradient(
           colors: [
             colorScheme.primary.withValues(alpha: isDark ? 0.16 : 0.08),
@@ -791,7 +790,7 @@ class _LandingPageState extends State<LandingPage>
       decoration: BoxDecoration(
         color: isDark
             ? colorScheme.surface.withValues(alpha: 0.85)
-            : colorScheme.surface,
+            : Colors.white.withValues(alpha: 0.78),
         border: Border(
           top: BorderSide(color: colorScheme.outlineVariant, width: 1.0),
         ),

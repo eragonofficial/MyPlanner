@@ -6,7 +6,7 @@ import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../shared/widgets/auth_guard_modal.dart';
-import '../../../shared/widgets/animated_aurora_background.dart';
+import '../../../shared/widgets/animated_ambient_background.dart';
 import '../../../shared/widgets/bouncy_button.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/language_dropdown_button.dart';
@@ -598,7 +598,7 @@ class PlannerScreen extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: isDark ? colorScheme.surface : Colors.white.withValues(alpha: 0.78),
         gradient: isDark
             ? LinearGradient(
                 colors: [
@@ -794,9 +794,11 @@ class PlannerScreen extends StatelessWidget {
         final colorScheme = theme.colorScheme;
         final isDark = theme.brightness == Brightness.dark;
 
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: AppBar(
+        return AnimatedAmbientBackground(
+          intensity: 0.9,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
             automaticallyImplyLeading: false,
             leadingWidth: isVeryNarrow ? 42 : null,
             titleSpacing: isDesktop ? 16 : (isVeryNarrow ? 0 : 4),
@@ -931,9 +933,7 @@ class PlannerScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: AnimatedAuroraBackground(
-            intensity: 0.75,
-            child: RefreshIndicator(
+          body: RefreshIndicator(
               color: colorScheme.primary,
               backgroundColor: colorScheme.surface,
               onRefresh: controller.syncWithCloud,
@@ -1005,7 +1005,9 @@ class PlannerScreen extends StatelessWidget {
                           margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: colorScheme.surface,
+                            color: isDark
+                                ? colorScheme.surface
+                                : Colors.white.withValues(alpha: 0.78),
                             gradient: isDark
                                 ? LinearGradient(
                                     colors: [
@@ -1366,7 +1368,6 @@ class PlannerScreen extends StatelessWidget {
                 ),
           ),
         ),
-      ),
           floatingActionButton: isTrashView
               ? null
               : BouncyButton(
@@ -1383,6 +1384,7 @@ class PlannerScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+          ),
         );
       },
     );

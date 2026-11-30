@@ -4,7 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/language_manager.dart';
 import '../../../core/localization/locale_keys.dart';
 import '../../../core/utils/responsive.dart';
-import '../../../shared/widgets/animated_aurora_background.dart';
+import '../../../shared/widgets/animated_ambient_background.dart';
 import '../../../shared/widgets/pulsing_badge.dart';
 import '../../../shared/widgets/app_brand_logo.dart';
 import '../../../shared/widgets/theme_switcher.dart';
@@ -117,9 +117,11 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
         final isLeap = PlannerController.isLeapYear(_selectedYear);
         final daysInYear = PlannerController.daysInYear(_selectedYear);
 
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: AppBar(
+        return AnimatedAmbientBackground(
+          intensity: 0.9,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
             automaticallyImplyLeading: !(widget.isEmbedded && isDesktop),
             leading: (widget.isEmbedded && !isDesktop && widget.onOpenDrawer != null)
                 ? IconButton(
@@ -152,9 +154,7 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
               ),
             ],
           ),
-          body: AnimatedAuroraBackground(
-            intensity: 0.85,
-            child: SafeArea(
+          body: SafeArea(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: Responsive.adaptivePadding(context),
@@ -207,7 +207,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? colorScheme.surface
+            : Colors.white.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
@@ -325,7 +327,7 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: isDark ? colorScheme.surface : Colors.white.withValues(alpha: 0.78),
         gradient: isDark
             ? LinearGradient(
                 colors: [
@@ -527,7 +529,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? colorScheme.surface
+            : Colors.white.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),
@@ -624,7 +628,9 @@ class _YearlyDashboardScreenState extends State<YearlyDashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? colorScheme.surface
+            : Colors.white.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colorScheme.outlineVariant, width: 0.9),
       ),

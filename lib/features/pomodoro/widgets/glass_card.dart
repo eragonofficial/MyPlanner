@@ -38,7 +38,7 @@ class GlassCard extends StatelessWidget {
               color: surfaceColor ??
                   (isDark
                       ? AppColors.glassSurface
-                      : colorScheme.surface.withValues(alpha: 0.88)),
+                      : Colors.white.withValues(alpha: 0.78)),
               borderRadius: BorderRadius.circular(borderRadius),
               border: border ??
                   Border.all(

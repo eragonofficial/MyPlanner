@@ -47,7 +47,9 @@ class _TrashNoteCardState extends State<TrashNoteCard> {
         transform: Matrix4.translationValues(0, _isHovered ? -2.0 : 0.0, 0),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: colorScheme.surface,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.surface
+              : Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: AppColors.accentRed.withValues(

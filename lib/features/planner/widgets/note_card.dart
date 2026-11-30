@@ -118,8 +118,12 @@ class _NoteCardState extends State<NoteCard> with SingleTickerProviderStateMixin
             final isCelebrating = _celebrationController.isAnimating;
 
             final cardBg = note.isCompleted
-                ? AppColors.getCompletedCardBg(isDark)
-                : colorScheme.surface;
+                ? (isDark
+                      ? AppColors.getCompletedCardBg(isDark)
+                      : AppColors.completedBgLight.withValues(alpha: 0.82))
+                : (isDark
+                      ? colorScheme.surface
+                      : Colors.white.withValues(alpha: 0.78));
             final cardBorderColor = isCelebrating
                 ? AppColors.primaryGreen.withValues(
                     alpha: 0.4 + 0.5 * math.sin(celebrationVal * math.pi),
